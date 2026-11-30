@@ -940,3 +940,58 @@ kbd { font-family: var(--font-body); font-size: 0.68em; font-weight: 600; border
 .legend-item p { margin: 3px 0 0; font-size: 0.9rem; line-height: 1.42; color: #d6cde2; }
 .legend-link { font-style: normal; }
 @media (max-width: 680px) { .legend-list { grid-template-columns: 1fr; } .modal.legend { padding: 18px 14px; } }
+
+/* ---------- First-visit flow polish (first-visit-flow spec) ---------- */
+
+/* A1/A4: fog hint label */
+.fog-hint {
+  pointer-events: none;
+  position: absolute;
+  bottom: -1.6em;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-family: var(--font-name);
+  font-size: 0.72rem;
+  font-style: italic;
+  color: rgba(239, 230, 214, 0.75);
+  z-index: 2;
+}
+
+/* A4: strengthen is-today card border glow */
+.card.is-today .card-tug::before {
+  opacity: 1;
+  box-shadow:
+    0 0 0 2px rgba(255, 111, 60, 0.7),
+    0 0 56px rgba(255, 80, 30, 0.5),
+    0 0 110px rgba(255, 60, 10, 0.22);
+}
+
+/* A4: subtler secondary treatment for is-due (overrides only the base card state box-shadow) */
+.card.is-due:not(.is-today):not(.is-lifted):not(.will-bury):not(.is-peeking):not(.menu-open) .card-tug::before {
+  opacity: 1;
+  box-shadow:
+    0 0 0 1px rgba(255, 111, 60, 0.35),
+    0 0 36px rgba(255, 80, 30, 0.22),
+    0 0 70px rgba(255, 60, 10, 0.1);
+}
+
+/* B3: prevent /yr or / month from wrapping */
+.scale-pans span { white-space: nowrap; }
+.cauldron-sum { white-space: nowrap; }
+.smoke { white-space: nowrap; }
+
+/* C3: soul annotation that flies toward the jar */
+.soul-saving-note {
+  position: fixed;
+  margin: 0;
+  font-family: var(--font-caps);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #9be29a;
+  text-shadow: 0 0 10px rgba(155, 226, 154, 0.8);
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 999;
+}

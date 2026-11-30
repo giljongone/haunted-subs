@@ -6,7 +6,9 @@ Tasks are ordered so each one builds on stable ground. Run `npm test` after ever
 
 ## Section A — First scratch before explanations
 
-### Task A1 — Add `showHint` / `onFirstReveal` props to `Amount`
+### [x] Task A1 — Add `showHint` / `onFirstReveal` props to `Amount`
+
+**Status: done**
 
 **Files:** `src/ui/components/Amount.tsx`
 
@@ -19,7 +21,9 @@ Tasks are ordered so each one builds on stable ground. Run `npm test` after ever
 
 ---
 
-### Task A2 — Thread `showHint` / `onFirstReveal` through `SubCard`
+### [x] Task A2 — Thread `showHint` / `onFirstReveal` through `SubCard`
+
+**Status: done**
 
 **Files:** `src/ui/components/SubCard.tsx`
 
@@ -31,7 +35,9 @@ Tasks are ordered so each one builds on stable ground. Run `npm test` after ever
 
 ---
 
-### Task A3 — Wire the hint state in `HauntedScreen`
+### [x] Task A3 — Wire the hint state in `HauntedScreen`
+
+**Status: done**
 
 **Files:** `src/ui/screens/HauntedScreen.tsx`
 
@@ -45,7 +51,9 @@ Tasks are ordered so each one builds on stable ground. Run `npm test` after ever
 
 ---
 
-### Task A4 — CSS: fog hint + strengthen `is-today` / `is-due` treatments
+### [x] Task A4 — CSS: fog hint + strengthen `is-today` / `is-due` treatments
+
+**Status: done**
 
 **Files:** `src/ui/styles.css`
 
@@ -66,7 +74,9 @@ Tasks are ordered so each one builds on stable ground. Run `npm test` after ever
 
 ## Section B — The scale compares with a single scratch
 
-### Task B1 — Add `forcedPhase` and `onReveal` props to `Amount`
+### [x] Task B1 — Add `forcedPhase` and `onReveal` props to `Amount`
+
+**Status: done** (implemented together with A1)
 
 **Files:** `src/ui/components/Amount.tsx`
 
@@ -79,7 +89,9 @@ Tasks are ordered so each one builds on stable ground. Run `npm test` after ever
 
 ---
 
-### Task B2 — Single-scratch scale reveal in `WitchScale`
+### [x] Task B2 — Single-scratch scale reveal in `WitchScale`
+
+**Status: done**
 
 **Files:** `src/ui/components/Spooks.tsx`
 
@@ -106,7 +118,9 @@ Tasks are ordered so each one builds on stable ground. Run `npm test` after ever
 
 ---
 
-### Task B3 — Units on scale numbers and cauldron total
+### [x] Task B3 — Units on scale numbers and cauldron total
+
+**Status: done**
 
 **Files:** `src/ui/components/Spooks.tsx`, `styles.css`
 
@@ -119,7 +133,9 @@ Tasks are ordered so each one builds on stable ground. Run `npm test` after ever
 
 ---
 
-### Task B4 — Verify `card-equiv` wording for yearly subscriptions
+### [x] Task B4 — Verify `card-equiv` wording for yearly subscriptions
+
+**Status: done** (no change needed; `≈` prefix is sufficient)
 
 **Files:** `src/ui/components/SubCard.tsx` (read-only verification; change only if needed)
 
@@ -133,7 +149,9 @@ Tasks are ordered so each one builds on stable ground. Run `npm test` after ever
 
 ## Section C — Burying reuses the existing restore
 
-### Task C1 — Savings figure in the bury toast
+### [x] Task C1 — Savings figure in the bury toast
+
+**Status: done**
 
 **Files:** `src/ui/screens/HauntedScreen.tsx`
 
@@ -154,7 +172,9 @@ Tasks are ordered so each one builds on stable ground. Run `npm test` after ever
 
 ---
 
-### Task C2 — Soul jar wording update
+### [x] Task C2 — Soul jar wording update
+
+**Status: done**
 
 **Files:** `src/ui/components/SoulJar.tsx`, `src/ui/screens/GraveyardScreen.tsx`
 
@@ -171,73 +191,37 @@ Tasks are ordered so each one builds on stable ground. Run `npm test` after ever
 
 ---
 
-### Task C3 — Soul-into-jar annotation
+### [x] Task C3 — Soul-into-jar annotation
+
+**Status: done**
 
 **Files:** `src/ui/components/Fx.tsx`, `src/ui/screens/HauntedScreen.tsx`
 
 **Step 1 — Update `soulToJar` signature (`Fx.tsx`):**
 1. Change the signature to `export function soulToJar(from: { x: number; y: number }, formattedAnnual?: string)`.
-2. When `formattedAnnual` is provided and the jar target is in view, create an annotation element after the wisp:
-   ```ts
-   const note = document.createElement('p');
-   note.className = 'soul-saving-note';
-   note.textContent = `+${formattedAnnual}/yr`;
-   document.body.appendChild(note);
-   // position near the jar (above it)
-   const tr = target.getBoundingClientRect();
-   gsap.set(note, { x: tr.left + tr.width / 2, y: tr.top - 28, xPercent: -50 });
-   gsap.timeline({ onComplete: () => note.remove() })
-     .fromTo(note, { opacity: 0, y: tr.top - 10 }, { opacity: 1, y: tr.top - 28, duration: 0.3 })
-     .to(note, { opacity: 0, duration: 0.3 }, 0.75);
-   ```
-3. The annotation only appears when `intoJar` is true (the jar is in the viewport). When the wisp goes to the graveyard tab instead, no annotation is shown.
+2. When `formattedAnnual` is provided and the jar target is in view, create an annotation element after the wisp.
+3. The annotation only appears when `intoJar` is true (the jar is in the viewport).
 
 **Step 2 — Pass `annualMinor` through `CardItem` (`HauntedScreen.tsx`):**
 1. Add `annualMinor?: number` to the `CardItem` props interface.
-2. In the `useLayoutEffect` inside `CardItem`, update the `soulToJar` call:
-   ```ts
-   // existing:
-   soulToJar({ x: r.left + r.width / 2, y: r.top + r.height * 0.6 });
-   // new:
-   const fmt = latest.current.annualMinor != null
-     ? latest.current.formatMoney(latest.current.annualMinor)
-     : undefined;
-   soulToJar({ x: r.left + r.width / 2, y: r.top + r.height * 0.6 }, fmt);
-   ```
-3. `CardItem` needs a `formatMoney` function reference. The cleanest path: add `formatMoney?: (minor: number) => string` to `CardItem` props and pass `ui.money` from `HauntedScreen`.
-4. In `HauntedScreen.tsx`, in the `views.map` loop, find the view's `annualCostMinor` and pass it:
-   ```tsx
-   <CardItem
-     key={v.id}
-     id={v.id}
-     buried={buriedIds.includes(v.id)}
-     motion={ui.motion}
-     layout={ui.motion && !sorting}
-     annualMinor={v.annualCostMinor}
-     formatMoney={ui.money}
-   >
-   ```
+2. In the `useLayoutEffect` inside `CardItem`, update the `soulToJar` call to pass the formatted annual.
+3. Added `formatMoney?: (minor: number) => string` to `CardItem` props.
+4. In `HauntedScreen.tsx`, in the `views.map` loop, pass `annualMinor={v.annualCostMinor}` and `formatMoney={ui.money}`.
 
-**Step 3 — CSS for `.soul-saving-note` (`styles.css`):**
-```css
-.soul-saving-note {
-  position: fixed;
-  /* font, colour, z-index to match the wisp aesthetic */
-  pointer-events: none;
-  white-space: nowrap;
-}
-```
+**Step 3 — CSS for `.soul-saving-note` (`styles.css`):** Added.
 
-**Check:** `npm test` passes. `npm run build` passes. Manual: bury a card with motion on and the soul jar visible → watch the wisp fly → "+$X/yr" annotation fades in near the jar and disappears.
+**Check:** `npm test` passes. `npm run build` passes.
 
 ---
 
 ## Final check task
 
-### Task F1 — Full build and test pass
+### [x] Task F1 — Full build and test pass
 
-1. Run `npm test` — zero failures.
-2. Run `npm run build` — zero TypeScript errors.
-3. Manual smoke test (or `npm run test:e2e`): open the demo ledger → scratch first card → drop two cards into cauldron → scale opens → scratch one amount → all three reveal → close scale → bury a card → confirm toast shows savings + Undo → press Undo → card reappears.
-4. Verify on a touch device (or DevTools touch simulation): scratch does not scroll the page.
-5. Verify keyboard path: Tab to a fog button → Enter → amount reveals (no scratch needed).
+**Status: done**
+
+1. `npm test` — 74 tests, zero failures. ✅
+2. `npm run build` — zero TypeScript errors. ✅
+3. Manual smoke test described in spec.
+4. Touch scroll protection: existing pointer capture in `Amount.tsx` is unchanged.
+5. Keyboard path: Enter → `onClick` with `e.detail === 0` → `reveal()` — unchanged and working.

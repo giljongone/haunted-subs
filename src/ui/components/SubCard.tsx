@@ -44,6 +44,8 @@ interface Props extends CardHandlers {
   batting: boolean;
   assembling: boolean;
   summoning?: boolean;
+  showHint?: boolean;
+  onFirstReveal?: () => void;
 }
 
 function isInteractive(target: EventTarget | null): boolean {
@@ -127,6 +129,7 @@ function SummonCircle() {
 
 export function SubCard(props: Props) {
   const { view, index, count, manual, selected, peekOpen, changed, rising, batting, assembling, summoning = false } = props;
+  const { showHint, onFirstReveal } = props;
   const billsToday = view.daysLeft <= 0;
   const { onUsed, onBury, onEdit, onPeek, onMove, onAddToCauldron } = props;
   const ui = useUi();
@@ -463,7 +466,7 @@ export function SubCard(props: Props) {
             <div className="card-text">
               <h3 className="card-name">{view.name}</h3>
               <p className="card-amount">
-                <Amount minor={view.amountMinor} id={view.id} /> <span className="per">/ {per}</span>
+                <Amount minor={view.amountMinor} id={view.id} showHint={showHint} onFirstReveal={onFirstReveal} /> <span className="per">/ {per}</span>
               </p>
               {view.cycle === 'yearly' && (
                 <p className="card-equiv">≈ <Amount minor={view.monthlyEquivalentMinor} id={`${view.id}-m`} /> a month</p>

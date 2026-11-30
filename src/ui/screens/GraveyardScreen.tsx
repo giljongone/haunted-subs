@@ -74,7 +74,7 @@ export function GraveyardScreen() {
             </p>
             <p className="small jar-line" data-testid="jar-line">
               <b>{jar.inJar}</b> of {jar.capacity} souls in jar №{jar.jarsFreed + 1}{jar.jarsFreed > 0 && <> · {jar.jarsFreed} full jar{jar.jarsFreed === 1 ? '' : 's'} already burst free</>}.
-              {' '}Every {shortMoney(ui.money(jar.unitMinor))} a year you stop paying is one soul — drag or press the jar to shake it.
+              {' '}Every {shortMoney(ui.money(jar.unitMinor))}/yr you'd save by cancelling is one soul — drag or press the jar to shake it.
             </p>
             </div>
           </div>

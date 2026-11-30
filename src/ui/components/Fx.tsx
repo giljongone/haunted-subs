@@ -149,7 +149,7 @@ export function coffinBury(item: HTMLElement, done: () => void): () => void {
  * A small soul wisp flies from a buried card along a curved MotionPath into the soul jar's cork (FR-133);
  * when the jar is out of sight it goes to the Graveyard tab instead, which bumps.
  */
-export function soulToJar(from: { x: number; y: number }) {
+export function soulToJar(from: { x: number; y: number }, formattedAnnual?: string) {
   let target: HTMLElement | null = null;
   let intoJar = false;
   const jar = document.querySelector<HTMLElement>('[data-soul-jar]');
@@ -174,4 +174,16 @@ export function soulToJar(from: { x: number; y: number }) {
     .fromTo(wisp, { scale: 0.2, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.25 })
     .to(wisp, { motionPath: { path: [from, mid, to], curviness: 1.4 }, duration: 0.9, ease: 'power2.inOut' }, 0.15)
     .to(wisp, intoJar ? { scale: 0.3, opacity: 0, duration: 0.18 } : { scale: 2.4, opacity: 0, duration: 0.25 }, '>-0.05');
+
+  if (intoJar && formattedAnnual) {
+    const note = document.createElement('p');
+    note.className = 'soul-saving-note';
+    note.textContent = `+${formattedAnnual}/yr`;
+    document.body.appendChild(note);
+    const noteTop = tr.top - 28;
+    gsap.set(note, { x: tr.left + tr.width / 2, y: noteTop, xPercent: -50 });
+    gsap.timeline({ onComplete: () => note.remove() })
+      .fromTo(note, { opacity: 0, y: tr.top - 10 }, { opacity: 1, y: noteTop, duration: 0.3 })
+      .to(note, { opacity: 0, duration: 0.3 }, 0.75);
+  }
 }

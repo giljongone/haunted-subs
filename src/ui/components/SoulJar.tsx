@@ -284,7 +284,7 @@ export function SoulJar({ variant, className = '' }: { variant: 'ledger' | 'grav
   const fill = shown.inJar / jar.capacity;
   const unit = shortMoney(ui.money(jar.unitMinor));
   const freedText = shown.jars === 1 ? '1 jar burst free' : `${shown.jars} jars burst free`;
-  const label = `Soul jar number ${shown.jars + 1}: ${shown.inJar} of ${jar.capacity} souls${shown.jars ? `, ${freedText} before it` : ''}. Each soul is ${unit} a year you no longer pay. Press to shake the jar.`;
+  const label = `Soul jar number ${shown.jars + 1}: ${shown.inJar} of ${jar.capacity} souls${shown.jars ? `, ${freedText} before it` : ''}. Each soul is ${unit}/yr you'd save by cancelling. Press to shake the jar.`;
   const no = shown.jars + 1;
 
   return (
@@ -294,7 +294,7 @@ export function SoulJar({ variant, className = '' }: { variant: 'ledger' | 'grav
         type="button"
         className={`soul-jar is-${phase}${shaking ? ' is-shaking' : ''}`}
         aria-label={label}
-        title={`Every ${unit} a year you stop paying becomes a soul. ${jar.capacity} souls fill a jar, then it bursts. Drag or press to shake.`}
+        title={`Every ${unit}/yr you cancel becomes a soul. ${jar.capacity} souls fill a jar, then it bursts. Drag or press to shake.`}
         data-soul-jar
         data-testid="soul-jar"
         data-souls={jar.inJar}

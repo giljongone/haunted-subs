@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 
 import { weigh } from '../../domain/selectors';
 import { useUi } from '../context';
 import { gsap, useGSAP } from '../gsap';
-import { Amount } from './Amount';
+import { Amount, REVEAL_MS } from './Amount';
 import { signalSeance } from './ThreeLayers';
 
 export function BatIcon({ className = '' }: { className?: string }) {
@@ -131,6 +131,17 @@ export function WitchScale({ ids, onClose }: { ids: string[]; onClose: () => voi
   const r = weigh(ui.state, ids);
   const beam = useRef<SVGGElement>(null);
   const tiltValue = r.ok ? (r.data.balanced ? 0 : r.data.heavierId === ids[0] ? -12 : 12) : 0;
+  const [scaleRevealed, setScaleRevealed] = useState(false);
+  const revealTimer = useRef<number | undefined>(undefined);
+
+  const handleScaleReveal = () => {
+    window.clearTimeout(revealTimer.current);
+    setScaleRevealed(true);
+    revealTimer.current = window.setTimeout(() => setScaleRevealed(false), REVEAL_MS);
+  };
+
+  useEffect(() => () => window.clearTimeout(revealTimer.current), []);
+
   useGSAP(() => {
     if (!ui.motion || !beam.current) return;
     gsap.fromTo(beam.current, { rotation: 0, svgOrigin: '120 30' }, { rotation: tiltValue, svgOrigin: '120 30', duration: 1.4, ease: 'elastic.out(1, 0.35)' });
@@ -168,12 +179,12 @@ export function WitchScale({ ids, onClose }: { ids: string[]; onClose: () => voi
         </g>
       </svg>
       <div className="scale-pans">
-        <span><b>{name(a)}</b><Amount minor={r.data.annual[a]} id="scale-a" />/yr</span>
-        <span><b>{name(b)}</b><Amount minor={r.data.annual[b]} id="scale-b" />/yr</span>
+        <span><b>{name(a)}</b><Amount minor={r.data.annual[a]} id="scale-a" forcedPhase={scaleRevealed ? 'revealed' : undefined} onReveal={handleScaleReveal} />/yr</span>
+        <span><b>{name(b)}</b><Amount minor={r.data.annual[b]} id="scale-b" forcedPhase={scaleRevealed ? 'revealed' : undefined} onReveal={handleScaleReveal} />/yr</span>
       </div>
       <p className="scale-verdict" data-testid="scale-verdict">
         {r.data.balanced ? 'Perfectly balanced — they cost the same each year.' : (
-          <>{name(r.data.heavierId!)} costs <Amount minor={r.data.annualDiffMinor} id="scale-d" /> more per year.</>
+          <>{name(r.data.heavierId!)} costs <Amount minor={r.data.annualDiffMinor} id="scale-d" forcedPhase={scaleRevealed ? 'revealed' : undefined} onReveal={handleScaleReveal} /> more per year.</>
         )}
       </p>
       <button type="button" className="btn btn-small btn-ghost" onClick={onClose}>Put the scale away</button>

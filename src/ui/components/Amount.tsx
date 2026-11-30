@@ -20,7 +20,7 @@ let hintShown = false;
  * a moment. A plain click or tap only nudges the fog (and the first time explains how). Keyboard: focus
  * and Enter reveals at once. The amount is not in the DOM while the fog is untouched.
  */
-export function Amount({ minor }: { minor: number; id: string }) {
+export function Amount({ minor, showHint, onFirstReveal, forcedPhase, onReveal }: { minor: number; id: string; showHint?: boolean; onFirstReveal?: () => void; forcedPhase?: 'fog' | 'revealed'; onReveal?: () => void }) {
   const ui = useUi();
   const veiled = ui.state.settings.hideAmounts;
   const [phase, setPhase] = useState<Phase>('fog');
@@ -34,6 +34,7 @@ export function Amount({ minor }: { minor: number; id: string }) {
   const lastSound = useRef(0);
   const phaseRef = useRef<Phase>('fog');
   phaseRef.current = phase;
+  const calledRef = useRef(false);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -147,6 +148,11 @@ export function Amount({ minor }: { minor: number; id: string }) {
     setPhase('revealed');
     sound.play('shimmer');
     timer.current = window.setTimeout(() => setPhase('fog'), REVEAL_MS);
+    if (!calledRef.current) {
+      calledRef.current = true;
+      onFirstReveal?.();
+    }
+    onReveal?.();
   };
 
   // At rest the fog already has the amount's width (measured with canvas text metrics, so the figure itself
@@ -194,7 +200,11 @@ export function Amount({ minor }: { minor: number; id: string }) {
 
   if (!veiled) return <span className="amount">{ui.money(minor)}</span>;
 
+  // When an external caller forces the phase to 'revealed', skip pointer handling and show the amount.
+  const displayPhase = forcedPhase ?? phase;
+
   const onPointerDown = (e: RPointerEvent<HTMLButtonElement>) => {
+    if (forcedPhase === 'revealed') return;
     if (phase === 'revealed' || (e.pointerType === 'mouse' && e.button !== 0)) return;
     e.stopPropagation();
     window.clearTimeout(timer.current);
@@ -238,6 +248,7 @@ export function Amount({ minor }: { minor: number; id: string }) {
   };
   const onClick = (e: RMouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
+    if (forcedPhase === 'revealed') return;
     if (e.detail === 0) { reveal(); return; } // Enter / Space
     if (press.current?.moved || phase !== 'fog') return;
     setNudge((n) => n + 1);
@@ -251,20 +262,21 @@ export function Amount({ minor }: { minor: number; id: string }) {
     <button
       ref={btn}
       type="button"
-      className={`amount fogged is-${phase}${nudge ? (nudge % 2 ? ' nudge-a' : ' nudge-b') : ''}`}
-      aria-label={phase === 'revealed' ? ui.money(minor) : 'Hidden amount. Scratch the fog, or press Enter, to reveal it for a moment.'}
-      title={phase === 'fog' ? 'Scratch to peek (or press Enter)' : undefined}
+      className={`amount fogged is-${displayPhase}${nudge ? (nudge % 2 ? ' nudge-a' : ' nudge-b') : ''}`}
+      aria-label={displayPhase === 'revealed' ? ui.money(minor) : 'Hidden amount. Scratch the fog, or press Enter, to reveal it for a moment.'}
+      title={displayPhase === 'fog' ? 'Scratch to peek (or press Enter)' : undefined}
       onClick={onClick}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerEnd}
       onPointerCancel={onPointerEnd}
       data-testid="fog"
-      data-phase={phase}
+      data-phase={displayPhase}
       data-no-gesture
     >
-      <span ref={valueRef} className="fog-value">{phase === 'fog' ? '••••' : text}</span>
+      <span ref={valueRef} className="fog-value">{displayPhase === 'fog' ? '••••' : text}</span>
       <canvas ref={canvas} className="fog-canvas" aria-hidden="true" />
+      {showHint && displayPhase === 'fog' && <span className="fog-hint" aria-hidden="true">Scratch to reveal the price</span>}
     </button>
   );
 }

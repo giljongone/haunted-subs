@@ -7,6 +7,7 @@ import type { StrokePoint } from '../../domain/runes';
 import { listActive, savings, summary } from '../../domain/selectors';
 import type { Filters, SortKey } from '../../domain/types';
 import { DEFAULT_FILTERS } from '../../domain/types';
+import { annualCost } from '../../domain/money';
 import { Amount } from '../components/Amount';
 import { CauldronDock } from '../components/CauldronDock';
 import { FilterDrawer, MOON_LIGHT, SlideRail } from '../components/FilterDrawer';
@@ -27,11 +28,11 @@ import { useGlobalKeys, useLatest } from '../hooks';
 const SORT_KEYS: SortKey[] = ['nextBilling', 'name', 'monthly', 'manual'];
 
 /** A list item that plays its own exit: buried cards get a coffin lid and earth, filtered-out cards fade (AnimatePresence). */
-const CardItem = forwardRef<HTMLLIElement, { id: string; buried: boolean; motion: boolean; layout: boolean; children: ReactNode }>(
-  function CardItem({ id, buried, motion, layout, children }, outerRef) {
+const CardItem = forwardRef<HTMLLIElement, { id: string; buried: boolean; motion: boolean; layout: boolean; annualMinor?: number; formatMoney?: (minor: number) => string; children: ReactNode }>(
+  function CardItem({ id, buried, motion, layout, annualMinor, formatMoney, children }, outerRef) {
     const [isPresent, safeToRemove] = usePresence();
     const local = useRef<HTMLLIElement | null>(null);
-    const latest = useLatest({ buried, motion, safeToRemove });
+    const latest = useLatest({ buried, motion, safeToRemove, annualMinor, formatMoney });
     // Runs once per exit (deps: isPresent only — safeToRemove changes identity between renders).
     useLayoutEffect(() => {
       if (isPresent) return;
@@ -41,7 +42,10 @@ const CardItem = forwardRef<HTMLLIElement, { id: string; buried: boolean; motion
       if (latest.current.buried) {
         el.style.zIndex = '20'; // shards fall over the row below
         const r = el.getBoundingClientRect();
-        soulToJar({ x: r.left + r.width / 2, y: r.top + r.height * 0.6 });
+        const fmt = latest.current.annualMinor != null && latest.current.formatMoney
+          ? latest.current.formatMoney(latest.current.annualMinor)
+          : undefined;
+        soulToJar({ x: r.left + r.width / 2, y: r.top + r.height * 0.6 }, fmt);
         return coffinBury(el, remove);
       }
       el.style.transition = 'opacity 150ms ease';
@@ -87,6 +91,7 @@ export function HauntedScreen() {
   const [busy, setBusy] = useState(false);
   const [buriedIds, setBuriedIds] = useState<string[]>([]);
   const [sorting, setSorting] = useState(false);
+  const [scratchEverRevealed, setScratchEverRevealed] = useState(false);
   const flipState = useRef<Flip.FlipState | null>(null);
   const sortKey = state.settings.sortKey;
   const batting = usePulse(sortKey, 700, ui.motion);
@@ -239,7 +244,17 @@ export function HauntedScreen() {
     const r = await actions.bury(id);
     setCauldron((c) => c.filter((x) => x !== id));
     if (peekId === id) setPeekId(null);
-    report(r, r.ok ? { label: 'Undo', run: async () => report(await actions.resurrect(id)) } : undefined);
+    if (r.ok && r.data) {
+      const annual = annualCost(r.data.subscription);
+      const savingsText = `Cancelling saves ${ui.money(annual)}/yr`;
+      const providerNote = 'Remember to cancel directly with the provider.';
+      const msg = `${savingsText} · ${providerNote}`;
+      ui.playCue(r.cue);
+      ui.toast({ message: msg, tone: 'grave', undo: { label: 'Undo', run: async () => report(await actions.resurrect(id)) } });
+      ui.announce(r.message);
+    } else {
+      report(r);
+    }
   };
   const onEdit = (id: string) => ui.navigate(`#/edit/${id}`);
   const onPeek = (id: string) => setPeekId((p) => (p === id ? null : id));
@@ -436,7 +451,7 @@ export function HauntedScreen() {
           <ul className="cards" aria-label={filtered ? 'Haunting subscriptions (filtered)' : 'Haunting subscriptions'}>
             <AnimatePresence initial={false}>
               {views.map((v, i) => (
-                <CardItem key={v.id} id={v.id} buried={buriedIds.includes(v.id)} motion={ui.motion} layout={ui.motion && !sorting}>
+                <CardItem key={v.id} id={v.id} buried={buriedIds.includes(v.id)} motion={ui.motion} layout={ui.motion && !sorting} annualMinor={v.annualCostMinor} formatMoney={ui.money}>
                   <SubCard
                     view={v}
                     index={i}
@@ -449,6 +464,7 @@ export function HauntedScreen() {
                     batting={batting}
                     assembling={assembling.includes(v.id)}
                     summoning={summoning.includes(v.id)}
+                    {...(i === 0 ? { showHint: !scratchEverRevealed, onFirstReveal: () => setScratchEverRevealed(true) } : {})}
                     onUsed={onUsed}
                     onBury={onBury}
                     onEdit={onEdit}
