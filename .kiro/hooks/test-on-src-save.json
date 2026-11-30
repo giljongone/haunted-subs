@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run unit tests on src/ save",
+      "trigger": "PostFileSave",
+      "matcher": "src/",
+      "action": {
+        "type": "command",
+        "command": "npm test 2>&1 | tail -30",
+        "timeout": 90
+      }
+    }
+  ]
+}

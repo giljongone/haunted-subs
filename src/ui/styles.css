@@ -946,16 +946,16 @@ kbd { font-family: var(--font-body); font-size: 0.68em; font-weight: 600; border
 /* A1/A4: fog hint label */
 .fog-hint {
   pointer-events: none;
-  position: absolute;
-  bottom: -1.6em;
-  left: 50%;
-  transform: translateX(-50%);
-  white-space: nowrap;
+  display: block;
+  width: 100%;
+  text-align: center;
+  margin-top: 4px;
   font-family: var(--font-name);
   font-size: 0.72rem;
   font-style: italic;
   color: rgba(239, 230, 214, 0.75);
-  z-index: 2;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 
 /* A4: strengthen is-today card border glow */

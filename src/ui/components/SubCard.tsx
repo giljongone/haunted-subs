@@ -466,8 +466,9 @@ export function SubCard(props: Props) {
             <div className="card-text">
               <h3 className="card-name">{view.name}</h3>
               <p className="card-amount">
-                <Amount minor={view.amountMinor} id={view.id} showHint={showHint} onFirstReveal={onFirstReveal} /> <span className="per">/ {per}</span>
+                <Amount minor={view.amountMinor} id={view.id} onFirstReveal={onFirstReveal} /> <span className="per">/ {per}</span>
               </p>
+              {showHint && <span className="fog-hint" aria-hidden="true">Scratch to reveal the price</span>}
               {view.cycle === 'yearly' && (
                 <p className="card-equiv">≈ <Amount minor={view.monthlyEquivalentMinor} id={`${view.id}-m`} /> a month</p>
               )}

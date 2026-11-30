@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Check structure.md on new src/ file",
+      "trigger": "PostFileCreate",
+      "matcher": "src/",
+      "action": {
+        "type": "agent",
+        "prompt": "A new file was just created under src/. Read .kiro/steering/structure.md and decide whether the new file should be listed there. If it should, update structure.md. If the file is a temporary or generated artifact (e.g. in dist/ or node_modules/), skip it. Report what you did."
+      }
+    }
+  ]
+}

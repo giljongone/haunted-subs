@@ -20,7 +20,7 @@ let hintShown = false;
  * a moment. A plain click or tap only nudges the fog (and the first time explains how). Keyboard: focus
  * and Enter reveals at once. The amount is not in the DOM while the fog is untouched.
  */
-export function Amount({ minor, showHint, onFirstReveal, forcedPhase, onReveal }: { minor: number; id: string; showHint?: boolean; onFirstReveal?: () => void; forcedPhase?: 'fog' | 'revealed'; onReveal?: () => void }) {
+export function Amount({ minor, onFirstReveal, forcedPhase, onReveal }: { minor: number; id: string; onFirstReveal?: () => void; forcedPhase?: 'fog' | 'revealed'; onReveal?: () => void }) {
   const ui = useUi();
   const veiled = ui.state.settings.hideAmounts;
   const [phase, setPhase] = useState<Phase>('fog');
@@ -276,7 +276,6 @@ export function Amount({ minor, showHint, onFirstReveal, forcedPhase, onReveal }
     >
       <span ref={valueRef} className="fog-value">{displayPhase === 'fog' ? '••••' : text}</span>
       <canvas ref={canvas} className="fog-canvas" aria-hidden="true" />
-      {showHint && displayPhase === 'fog' && <span className="fog-hint" aria-hidden="true">Scratch to reveal the price</span>}
     </button>
   );
 }
