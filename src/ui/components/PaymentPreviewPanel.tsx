@@ -26,6 +26,8 @@ export function PaymentPreviewPanel({ today, subs, currency, onHighlight, onClos
   const railRef = useRef<HTMLDivElement>(null);
   const btnRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const dragging = useRef(false);
+  const pointerOrigin = useRef<{ x: number; y: number } | null>(null);
+  const captured = useRef(false);
 
   const days = useMemo(() => previewWindow(subs, today, WINDOW_DAYS), [subs, today]);
 
@@ -62,13 +64,25 @@ export function PaymentPreviewPanel({ today, subs, currency, onHighlight, onClos
   };
 
   // Touch / pointer drag on the rail maps X to nearest slot.
+  // setPointerCapture is deferred until real drag movement is detected (dead-zone 4 px)
+  // so that a simple tap delivers click events to the date buttons normally.
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0) return;
-    dragging.current = true;
-    (e.currentTarget as HTMLDivElement).setPointerCapture(e.pointerId);
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    pointerOrigin.current = { x: e.clientX, y: e.clientY };
+    captured.current = false;
+    dragging.current = false;
   };
 
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!pointerOrigin.current) return;
+    if (!captured.current) {
+      const dx = e.clientX - pointerOrigin.current.x;
+      const dy = e.clientY - pointerOrigin.current.y;
+      if (Math.sqrt(dx * dx + dy * dy) < 4) return;
+      (e.currentTarget as HTMLDivElement).setPointerCapture(e.pointerId);
+      captured.current = true;
+      dragging.current = true;
+    }
     if (!dragging.current) return;
     const rail = railRef.current;
     if (!rail) return;
@@ -79,7 +93,11 @@ export function PaymentPreviewPanel({ today, subs, currency, onHighlight, onClos
     moveTo(idx);
   };
 
-  const onPointerUp = () => { dragging.current = false; };
+  const onPointerUp = () => {
+    dragging.current = false;
+    captured.current = false;
+    pointerOrigin.current = null;
+  };
 
   const cur = days[selected];
 
