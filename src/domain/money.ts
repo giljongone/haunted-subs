@@ -1,5 +1,5 @@
 // Money (POL-01) and monthly totals (POL-08). Integer minor units only.
-import type { Currency, Subscription } from './types';
+import type { Currency, Cycle, Subscription } from './types';
 
 export const CURRENCIES: Record<Currency, { decimals: number; symbol: string; label: string }> = {
   USD: { decimals: 2, symbol: '$', label: 'US dollar' },
@@ -72,4 +72,19 @@ export function monthlyExact(sub: Pick<Subscription, 'amountMinor' | 'cycle'>): 
 
 export function annualCost(sub: Pick<Subscription, 'amountMinor' | 'cycle'>): number {
   return sub.cycle === 'monthly' ? sub.amountMinor * 12 : sub.amountMinor;
+}
+
+/**
+ * REQ-PRR-05: yearly extra cost from a price change, using the subscription's cycle.
+ * Returns a positive integer when the price went up, zero or negative when it did not.
+ * The caller should only display the reveal when the result is positive (REQ-PRR-06).
+ */
+export function extraYearlyCost(
+  change: { oldAmountMinor: number; newAmountMinor: number },
+  cycle: Cycle,
+): number {
+  return (
+    annualCost({ amountMinor: change.newAmountMinor, cycle }) -
+    annualCost({ amountMinor: change.oldAmountMinor, cycle })
+  );
 }

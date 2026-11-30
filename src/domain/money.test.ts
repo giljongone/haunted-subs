@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatMinor, minorToInput, monthlyEquivalent, monthlyTotal, parseAmount } from './money';
+import { extraYearlyCost, formatMinor, minorToInput, monthlyEquivalent, monthlyTotal, parseAmount } from './money';
 
 describe('UNIT-03 amounts per currency (POL-01)', () => {
   it('parses with the currency decimals', () => {
@@ -33,5 +33,29 @@ describe('UNIT-04 monthly totals (POL-08)', () => {
     expect(monthlyTotal([{ amountMinor: 5, cycle: 'yearly' }])).toBe(0);
     expect(monthlyEquivalent({ amountMinor: 1200, cycle: 'yearly' })).toBe(100);
     expect(monthlyTotal([])).toBe(0);
+  });
+});
+
+describe('UNIT-PRR extra yearly cost (REQ-PRR-05)', () => {
+  it('monthly subscription price increase — multiplied by 12', () => {
+    // $9.99 → $12.99/month: extra = ($12.99 - $9.99) × 12 = $36.00/yr
+    expect(extraYearlyCost({ oldAmountMinor: 999, newAmountMinor: 1299 }, 'monthly')).toBe(3600);
+  });
+
+  it('yearly subscription price increase — raw difference', () => {
+    // $99.00 → $129.00/yr: extra = $30.00/yr
+    expect(extraYearlyCost({ oldAmountMinor: 9900, newAmountMinor: 12900 }, 'yearly')).toBe(3000);
+  });
+
+  it('monthly cycle uses annualCost (×12) so a $1/month rise costs $12/yr', () => {
+    // Confirms cycle handling: cycle='monthly' → annual impact is minor-unit diff × 12.
+    expect(extraYearlyCost({ oldAmountMinor: 100, newAmountMinor: 101 }, 'monthly')).toBe(12);
+  });
+
+  it('price decrease returns a non-positive value — feature must not trigger', () => {
+    // $12.99 → $9.99/month: result is negative; caller must not show price-rise reveal.
+    expect(extraYearlyCost({ oldAmountMinor: 1299, newAmountMinor: 999 }, 'monthly')).toBeLessThanOrEqual(0);
+    // Same price: result is zero.
+    expect(extraYearlyCost({ oldAmountMinor: 999, newAmountMinor: 999 }, 'yearly')).toBe(0);
   });
 });

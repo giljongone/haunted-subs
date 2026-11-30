@@ -8,6 +8,7 @@ import { createPortal } from 'react-dom';
 import type { ChangeReason } from '../../domain/ops';
 import { dragFollow, vibrationFor, weightClass } from '../../domain/policies';
 import { peek, type SubscriptionView } from '../../domain/selectors';
+import { extraYearlyCost } from '../../domain/money';
 import { useUi } from '../context';
 import { roman } from '../flames';
 import { gsap, useGSAP } from '../gsap';
@@ -134,6 +135,16 @@ export function SubCard(props: Props) {
   const { showHint, onFirstReveal, previewLit } = props;
   const billsToday = view.daysLeft <= 0;
   const { onUsed, onBury, onEdit, onPeek, onMove, onAddToCauldron } = props;
+
+  // REQ-PRR-01/05: derive previous price and extra yearly cost for price-rise reveal.
+  // Only set when priceIncreased is true AND there is real price-change history.
+  const priceRise =
+    view.priceIncreased && view.latestPriceChange
+      ? {
+          prevMinor: view.latestPriceChange.oldAmountMinor,
+          extraYearlyMinor: extraYearlyCost(view.latestPriceChange, view.cycle),
+        }
+      : undefined;
   const ui = useUi();
   const motionOn = ui.motion;
   const [offset, setOffset] = useState({ x: 0, y: 0 });
@@ -469,7 +480,7 @@ export function SubCard(props: Props) {
             <div className="card-text">
               <h3 className="card-name">{view.name}</h3>
               <p className="card-amount">
-                <Amount minor={view.amountMinor} id={view.id} onFirstReveal={onFirstReveal} /> <span className="per">/ {per}</span>
+                <Amount minor={view.amountMinor} id={view.id} onFirstReveal={onFirstReveal} prevMinor={priceRise?.prevMinor} extraYearlyMinor={priceRise?.extraYearlyMinor} /> <span className="per">/ {per}</span>
               </p>
               {showHint && <span className="fog-hint" aria-hidden="true">Scratch to reveal the price</span>}
               {view.cycle === 'yearly' && (

@@ -12,10 +12,11 @@ Data stays in your browser (IndexedDB). Demo spirits load automatically on the f
 
 **The main flow, in order:**
 
-1. **Scratch the fog** — prices are veiled by default. Drag a finger or mouse across the fog canvas on any card; once you've scratched enough, the price shows for 2.5 seconds. A hint on the first card tells you to try it.
+1. **Scratch the fog** — prices are veiled by default. Drag a finger or mouse across the fog canvas on any card; once you've scratched enough, the price shows for 2.5 seconds. On a card tagged PRICE ROSE with real price-change history, the reveal shows the previous price, the new price, and the extra yearly cost side by side so you can judge whether the increase is worth keeping.
 2. **Drop two vials into the cauldron** — tap the vial icon on two cards to load them into the floating cauldron. At two, the witch's scale opens automatically and shows each spirit's yearly cost and the difference between them.
 3. **Bury an unused one** — press Bury on a card (or swipe left). The toast shows "Cancelling saves $X/yr" and offers Undo for its lifetime. A soul wisp flies into the soul jar.
 4. **Undo or Resurrect** — Undo in the toast brings a spirit straight back. After the toast expires, visit the Graveyard and press a tombstone or its Resurrect button.
+5. **Preview upcoming payments** — tap the candle icon in the toolbar to open the Payment Preview panel. Slide the ghost-candle across eight date stops (today through +7 days) to see which spirits bill on that day and the running total from today to the picked date. Cards that bill on the selected day light up; the rest dim. Close with the ✕ button or Escape.
 
 The app never cancels anything for you. It only records your intent and shows the cancel URL.
 
@@ -44,6 +45,10 @@ All Kiro configuration lives under `.kiro/`.
 **Feature spec: `first-visit-flow`** — `.kiro/specs/first-visit-flow/` contains a requirements file written in EARS notation (covering the scratch hint, the auto-opening scale, the bury savings toast, and soul-jar wording), a design document, and a tasks file. Kiro used these to implement the full first-visit polish pass: inline scratch hint, single-scratch scale reveal, savings figure in the bury toast, and the `+$X/yr` annotation on the soul wisp.
 
 **Bugfix spec: `fog-hint-clipped`** — while testing in a real browser at 1024 × 768, the scratch hint was found clipped inside the fogged button's `overflow: hidden` box and overlapping the `/month` label. `.kiro/specs/fog-hint-clipped/` captures the observed behaviour, root cause, and expected fix. Kiro diagnosed and resolved it: the hint span was moved out of the button into a wrapper element, eliminating the clipping and the overlap at all viewport widths.
+
+**Feature spec: `payment-preview-candle`** — `.kiro/specs/payment-preview-candle/` specifies the ghost-candle payment preview panel: a draggable 8-stop slider that shows which spirits bill on a given day and the running total from today. Requirements are in EARS notation; the design document defines the `previewWindow` pure function, the `PaymentPreviewPanel` component layout, the `previewLit` / `card--dim` card states, and all CSS additions. The tasks file tracks the six implementation steps from domain function through CSS.
+
+**Feature spec: `price-rise-reveal`** — `.kiro/specs/price-rise-reveal/` specifies the enriched scratch reveal for PRICE ROSE cards. When a card has real price-change history, a single fog scratch shows the previous price, the new price, and the extra yearly cost together in the existing 2.5-second reveal window. Cards without history keep the standard single-amount reveal. The spec covers the `extraYearlyCost` domain function, the `Amount` component extension, the `SubCard` wiring, and CSS for the three-part display sequence.
 
 **Hooks** — `.kiro/hooks/` contains two agent hooks:
 

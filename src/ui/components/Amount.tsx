@@ -20,7 +20,7 @@ let hintShown = false;
  * a moment. A plain click or tap only nudges the fog (and the first time explains how). Keyboard: focus
  * and Enter reveals at once. The amount is not in the DOM while the fog is untouched.
  */
-export function Amount({ minor, onFirstReveal, forcedPhase, onReveal }: { minor: number; id: string; onFirstReveal?: () => void; forcedPhase?: 'fog' | 'revealed'; onReveal?: () => void }) {
+export function Amount({ minor, onFirstReveal, forcedPhase, onReveal, prevMinor, extraYearlyMinor }: { minor: number; id: string; onFirstReveal?: () => void; forcedPhase?: 'fog' | 'revealed'; onReveal?: () => void; prevMinor?: number; extraYearlyMinor?: number }) {
   const ui = useUi();
   const veiled = ui.state.settings.hideAmounts;
   const [phase, setPhase] = useState<Phase>('fog');
@@ -203,6 +203,14 @@ export function Amount({ minor, onFirstReveal, forcedPhase, onReveal }: { minor:
   // When an external caller forces the phase to 'revealed', skip pointer handling and show the amount.
   const displayPhase = forcedPhase ?? phase;
 
+  // Price-rise reveal: show prev → curr + extra/yr when triggered (REQ-PRR-01, REQ-PRR-04–06).
+  const showRiseReveal = displayPhase === 'revealed' && prevMinor !== undefined && extraYearlyMinor !== undefined && extraYearlyMinor > 0;
+  const prevText = prevMinor !== undefined ? ui.money(prevMinor) : '';
+  const extraText = extraYearlyMinor !== undefined ? ui.money(extraYearlyMinor) : '';
+  const revealedAriaLabel = showRiseReveal
+    ? `Was ${prevText}, now ${text}, extra ${extraText} per year`
+    : text;
+
   const onPointerDown = (e: RPointerEvent<HTMLButtonElement>) => {
     if (forcedPhase === 'revealed') return;
     if (phase === 'revealed' || (e.pointerType === 'mouse' && e.button !== 0)) return;
@@ -263,7 +271,7 @@ export function Amount({ minor, onFirstReveal, forcedPhase, onReveal }: { minor:
       ref={btn}
       type="button"
       className={`amount fogged is-${displayPhase}${nudge ? (nudge % 2 ? ' nudge-a' : ' nudge-b') : ''}`}
-      aria-label={displayPhase === 'revealed' ? ui.money(minor) : 'Hidden amount. Scratch the fog, or press Enter, to reveal it for a moment.'}
+      aria-label={displayPhase === 'revealed' ? revealedAriaLabel : 'Hidden amount. Scratch the fog, or press Enter, to reveal it for a moment.'}
       title={displayPhase === 'fog' ? 'Scratch to peek (or press Enter)' : undefined}
       onClick={onClick}
       onPointerDown={onPointerDown}
@@ -274,7 +282,16 @@ export function Amount({ minor, onFirstReveal, forcedPhase, onReveal }: { minor:
       data-phase={displayPhase}
       data-no-gesture
     >
-      <span ref={valueRef} className="fog-value">{displayPhase === 'fog' ? '••••' : text}</span>
+      {showRiseReveal ? (
+        <span ref={valueRef} className="fog-value price-rise-reveal">
+          <span className="rise-prev">{prevText}</span>
+          <span className="rise-arrow" aria-hidden="true">→</span>
+          <span className="rise-curr">{text}</span>
+          <span className="rise-extra">+{extraText}/yr</span>
+        </span>
+      ) : (
+        <span ref={valueRef} className="fog-value">{displayPhase === 'fog' ? '••••' : text}</span>
+      )}
       <canvas ref={canvas} className="fog-canvas" aria-hidden="true" />
     </button>
   );
