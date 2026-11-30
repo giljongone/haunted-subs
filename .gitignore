@@ -1,0 +1,8 @@
+node_modules
+dist
+dist-share
+share
+.e2e
+*.tsbuildinfo
+.e2e
+review
