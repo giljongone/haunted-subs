@@ -46,6 +46,8 @@ interface Props extends CardHandlers {
   summoning?: boolean;
   showHint?: boolean;
   onFirstReveal?: () => void;
+  /** When the payment preview is open: true = this card bills on the picked day, false = dimmed. undefined = preview closed. */
+  previewLit?: boolean;
 }
 
 function isInteractive(target: EventTarget | null): boolean {
@@ -129,7 +131,7 @@ function SummonCircle() {
 
 export function SubCard(props: Props) {
   const { view, index, count, manual, selected, peekOpen, changed, rising, batting, assembling, summoning = false } = props;
-  const { showHint, onFirstReveal } = props;
+  const { showHint, onFirstReveal, previewLit } = props;
   const billsToday = view.daysLeft <= 0;
   const { onUsed, onBury, onEdit, onPeek, onMove, onAddToCauldron } = props;
   const ui = useUi();
@@ -390,6 +392,7 @@ export function SubCard(props: Props) {
     coffinDy !== null ? `is-lifted weight-${weightClass(view.weight)}` : '',
     mode === 'swipe' && offset.x < -SWIPE_PX ? 'will-bury' : '',
     mode === 'swipe' && offset.x > SWIPE_PX ? 'will-peek' : '',
+    previewLit === true ? 'card--lit' : previewLit === false ? 'card--dim' : '',
   ].filter(Boolean).join(' ');
   const ty = coffinDy ?? offset.y;
   const stringLen = string ? Math.hypot(string.x - string.ax, string.y - string.ay) : 0;

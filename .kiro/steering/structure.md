@@ -7,7 +7,7 @@ haunted-subs/
     domain/
       types.ts                  All shared types: Subscription, Settings, DataState, etc.
       ops.ts                    Pure state transitions (OP-001..OP-015 + demo ops)
-      selectors.ts              Read-only queries: listActive, listGraveyard, summary, savings, weigh, peek
+      selectors.ts              Read-only queries: listActive, listGraveyard, summary, savings, weigh, peek, previewWindow
       policies.ts               Business rules: neglect, candle, stale, price-rise, sort, soulJar
       money.ts                  parseAmount, formatMinor, monthlyTotal, annualCost
       dates.ts                  Date arithmetic (rollForward, diffDays, etc.)
@@ -53,6 +53,7 @@ haunted-subs/
         SoulJar.tsx             Soul-jar widget (canvas simulation + burst animation)
         Spooks.tsx              BatIcon, SeanceBoard, WitchScale, Cobwebs, SkeletonAssembly,
                                 DoorTransition, VortexSeance, useThrow, usePulse
+        PaymentPreviewPanel.tsx Payment preview candle: date slider, day total, running total
         SubCard.tsx             Individual subscription card (gestures, foil tilt, peek panel)
         ThreeLayers.tsx         Three.js canvas mount helpers
         Toasts.tsx              Toast list + throw-to-dismiss
@@ -86,4 +87,5 @@ haunted-subs/
 | Rune mode | `RuneOverlay.tsx`, `runes.ts`, `HauntedScreen.tsx → long-press listener` |
 | Séance / vortex | `Spooks.tsx → VortexSeance`, `ops.ts → refresh` |
 | Settings | `SettingsScreen.tsx`, `ops.ts → updateSettings`, `types.ts → Settings` |
+| Payment preview candle | `PaymentPreviewPanel.tsx`, `selectors.ts → previewWindow/PreviewDay`, `HauntedScreen.tsx → previewOpen/highlightIds` |
 | Demo data | `domain/demo.ts`, `ops.ts → loadDemo/resetFullDemo` |

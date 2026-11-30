@@ -660,6 +660,179 @@ kbd { font-family: var(--font-body); font-size: 0.68em; font-weight: 600; border
 .bleed .amount:not(.fogged) { font-family: var(--font-caps); font-style: normal; font-weight: 700; color: #ff9aa6; font-size: 0.9em; }
 .ledger-sub .amount.fogged { min-height: 26px; vertical-align: middle; font-style: normal; }
 
+/* ---------- Payment Preview Panel ---------- */
+.payment-preview {
+  margin: 0 0 18px;
+  padding: 14px 16px 16px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(22, 16, 36, 0.92), rgba(14, 10, 24, 0.92));
+  border: 1px solid var(--gold-line);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  outline: none;
+}
+.preview-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.preview-title {
+  font-family: var(--font-caps);
+  font-size: var(--step--1);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold-1);
+  flex: 1;
+}
+.preview-range {
+  font-family: var(--font-name);
+  font-style: italic;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+.preview-close {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 1.3rem;
+  line-height: 1;
+  padding: 2px 6px;
+  cursor: pointer;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+.preview-close:hover { color: var(--ink); }
+
+/* Rail: position: relative so the flame can be absolutely positioned inside it */
+.preview-rail {
+  position: relative;
+  margin-bottom: 14px;
+  padding-top: 36px; /* space for flame above the buttons */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.preview-dates {
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.preview-dates::-webkit-scrollbar { display: none; }
+
+.preview-date-btn {
+  position: relative;
+  flex: 1 0 0;
+  min-width: 36px;
+  padding: 6px 2px;
+  border: 1px solid rgba(214, 165, 78, 0.18);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--muted);
+  font-family: var(--font-caps);
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: center;
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
+  line-height: 1.3;
+}
+.preview-date-btn:hover { color: var(--ink-dim); background: rgba(255, 255, 255, 0.07); }
+.preview-date-btn[aria-pressed="true"] {
+  background: rgba(255, 179, 71, 0.14);
+  border-color: rgba(255, 179, 71, 0.55);
+  color: var(--gold-1);
+}
+
+/* Dot indicator: a spirit bills on this day */
+.preview-dot {
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--candle);
+  margin: 3px auto 0;
+  box-shadow: 0 0 6px 2px rgba(255, 179, 71, 0.5);
+}
+
+/* Animated candle flame */
+.preview-flame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  transform: translateX(0);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-left: -10px; /* half of flame width */
+}
+.preview-flame-shape {
+  fill: var(--candle);
+  filter: drop-shadow(0 0 6px rgba(255, 179, 71, 0.9));
+  animation: preview-flicker 1.6s ease-in-out infinite alternate;
+}
+@keyframes preview-flicker {
+  0%   { opacity: 1;    transform: scaleX(1);    filter: drop-shadow(0 0 6px rgba(255, 179, 71, 0.9)); }
+  40%  { opacity: 0.88; transform: scaleX(0.92); filter: drop-shadow(0 0 10px rgba(255, 150, 60, 0.95)); }
+  70%  { opacity: 0.95; transform: scaleX(1.05); filter: drop-shadow(0 0 8px rgba(255, 200, 80, 0.85)); }
+  100% { opacity: 0.82; transform: scaleX(0.95); filter: drop-shadow(0 0 12px rgba(255, 130, 50, 1)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .preview-flame-shape { animation: none; }
+}
+
+/* Totals */
+.preview-totals {
+  border-top: 1px solid var(--gold-line);
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.preview-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.preview-total-label {
+  font-family: var(--font-name);
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+.preview-total-value {
+  font-family: var(--font-caps);
+  font-size: var(--step-1);
+  color: var(--gold-1);
+  font-weight: 700;
+  text-shadow: 0 0 18px rgba(255, 179, 71, 0.4);
+}
+.preview-total-row--running .preview-total-value {
+  font-size: var(--step-2);
+  color: var(--candle);
+}
+
+/* ---------- Card states during payment preview ---------- */
+.card--lit {
+  box-shadow:
+    0 0 0 2px rgba(255, 179, 71, 0.6),
+    0 6px 28px rgba(255, 140, 50, 0.3),
+    inset 0 0 24px rgba(255, 179, 71, 0.08);
+  transition: box-shadow 240ms ease, opacity 240ms ease;
+  opacity: 1 !important;
+}
+.card--dim {
+  opacity: 0.32;
+  transition: opacity 240ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .card--lit, .card--dim { transition: none; }
+}
+
 /* Peek = the card turns over (FR-115). Same footprint, so the row never stretches. */
 .card-flip { position: relative; height: 100%; transform-style: preserve-3d; }
 .motion-on .card-flip { transition: transform 620ms cubic-bezier(.3, .9, .3, 1); }

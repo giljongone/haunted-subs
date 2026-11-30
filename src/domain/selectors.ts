@@ -1,4 +1,5 @@
 // Read-only selectors OP-003, OP-007, OP-011, OP-012, OP-016, OP-017.
+import { addDays } from './dates';
 import { annualCost, monthlyEquivalent, monthlyExact, monthlyTotal } from './money';
 import {
   candleState, compareSubs, cycleDays, isNeglected, isPriceIncreased, latestPriceChange, matchesFilters, neglectStage, priceHistory, weightOf,
@@ -164,4 +165,49 @@ export function weigh(state: DataState, ids: string[]): { ok: true; data: WeighD
       annual: { [a.id]: annualA, [b.id]: annualB },
     },
   };
+}
+
+// REQ-PPC-17: payment preview window (read-only, never modifies DataState).
+
+/** One day's slot in the payment preview. */
+export interface PreviewDay {
+  /** Local calendar date, e.g. "2024-10-31". */
+  date: LocalDate;
+  /** Human-readable label: "Today", "+1 d", "+2 d", …, "+7 d". */
+  label: string;
+  /** IDs of active spirits whose `nextBillingDate` falls on this date. */
+  chargedIds: string[];
+  /** Sum of `amountMinor` for all charged spirits (the actual bill, not monthly equivalent). */
+  dayTotalMinor: number;
+  /** Cumulative total from day 0 (today) through this day. */
+  runningTotalMinor: number;
+}
+
+/**
+ * REQ-PPC-17/18: returns one `PreviewDay` per day for days 0..windowDays inclusive.
+ * Uses `nextBillingDate` as stored — does not roll forward or modify any subscription.
+ * For yearly subscriptions the full `amountMinor` is added (REQ-PPC-10).
+ */
+export function previewWindow(
+  subs: Subscription[],
+  today: LocalDate,
+  windowDays: number,
+): PreviewDay[] {
+  const days: PreviewDay[] = [];
+  let running = 0;
+  for (let i = 0; i <= windowDays; i++) {
+    const date = addDays(today, i);
+    const label = i === 0 ? 'Today' : `+${i} d`;
+    const charged = subs.filter((s) => s.status === 'active' && s.nextBillingDate === date);
+    const dayTotal = charged.reduce((sum, s) => sum + s.amountMinor, 0);
+    running += dayTotal;
+    days.push({
+      date,
+      label,
+      chargedIds: charged.map((s) => s.id),
+      dayTotalMinor: dayTotal,
+      runningTotalMinor: running,
+    });
+  }
+  return days;
 }

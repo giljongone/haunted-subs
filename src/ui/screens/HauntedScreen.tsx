@@ -12,6 +12,7 @@ import { Amount } from '../components/Amount';
 import { CauldronDock } from '../components/CauldronDock';
 import { FilterDrawer, MOON_LIGHT, SlideRail } from '../components/FilterDrawer';
 import { coffinBury, FlickerTitle, soulToJar, TotalTicker } from '../components/Fx';
+import { PaymentPreviewPanel } from '../components/PaymentPreviewPanel';
 import { SoulJar } from '../components/SoulJar';
 import { RuneOverlay, type CastResult, type RuneStart } from '../components/RuneOverlay';
 import { Cobwebs, usePulse, VortexSeance, WitchScale } from '../components/Spooks';
@@ -92,6 +93,8 @@ export function HauntedScreen() {
   const [buriedIds, setBuriedIds] = useState<string[]>([]);
   const [sorting, setSorting] = useState(false);
   const [scratchEverRevealed, setScratchEverRevealed] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [highlightIds, setHighlightIds] = useState<Set<string>>(new Set());
   const flipState = useRef<Flip.FlipState | null>(null);
   const sortKey = state.settings.sortKey;
   const batting = usePulse(sortKey, 700, ui.motion);
@@ -331,7 +334,8 @@ export function HauntedScreen() {
       setFiltersOpen((v) => !v);
     } else if (e.key === 'Escape') {
       if (runeMode || tutorial || legend) return; // those layers close themselves
-      if (weighing) setWeighing(false);
+      if (previewOpen) { setPreviewOpen(false); setHighlightIds(new Set()); }
+      else if (weighing) setWeighing(false);
       else if (peekId) setPeekId(null);
       else if (filtersOpen) setFiltersOpen(false);
     }
@@ -410,6 +414,9 @@ export function HauntedScreen() {
           <button type="button" className="tool" onClick={() => setTutorial(true)} data-testid="rites" title="Show every gesture">
             <span className="tool-glyph" aria-hidden="true">ᛟ</span>Rites
           </button>
+          <button type="button" className="tool" aria-pressed={previewOpen} onClick={() => { setPreviewOpen((v) => !v); if (previewOpen) setHighlightIds(new Set()); }} data-testid="preview-toggle" title="Preview upcoming payments (today to 7 days ahead)">
+            <span className="tool-glyph" aria-hidden="true">🕯</span>Preview
+          </button>
           <button type="button" className="btn btn-candle tool-seance" onClick={refresh} disabled={busy} aria-keyshortcuts="R" data-testid="refresh">
             Séance refresh <kbd>R</kbd>
           </button>
@@ -426,6 +433,26 @@ export function HauntedScreen() {
             style={{ overflow: 'hidden' }}
           >
             <FilterDrawer filters={filters} onChange={setFilters} names={allViews.map((v) => v.name)} />
+          </m.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence initial={false}>
+        {previewOpen && (
+          <m.div
+            key="preview"
+            initial={ui.motion ? { height: 0, opacity: 0 } : false}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={ui.motion ? { height: 0, opacity: 0 } : { opacity: 0, transition: { duration: 0 } }}
+            style={{ overflow: 'hidden' }}
+          >
+            <PaymentPreviewPanel
+              today={ui.today}
+              subs={allViews}
+              currency={state.settings.currency}
+              onHighlight={setHighlightIds}
+              onClose={() => { setPreviewOpen(false); setHighlightIds(new Set()); }}
+            />
           </m.div>
         )}
       </AnimatePresence>
@@ -464,6 +491,7 @@ export function HauntedScreen() {
                     batting={batting}
                     assembling={assembling.includes(v.id)}
                     summoning={summoning.includes(v.id)}
+                    previewLit={previewOpen ? highlightIds.has(v.id) : undefined}
                     {...(i === 0 ? { showHint: !scratchEverRevealed, onFirstReveal: () => setScratchEverRevealed(true) } : {})}
                     onUsed={onUsed}
                     onBury={onBury}
