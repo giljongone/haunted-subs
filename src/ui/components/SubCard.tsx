@@ -15,6 +15,7 @@ import { gsap, useGSAP } from '../gsap';
 import { Amount } from './Amount';
 import { BoneHand, Candle, FrostCracks, Glyph, SigilIcon, VialIcon, WaxSeal } from './Art';
 import { BatIcon, SkeletonAssembly } from './Spooks';
+import { SpiritMedal } from './SpiritMedal';
 
 export const SWIPE_PX = 110;
 export const FLING_PX = 70;
@@ -452,6 +453,7 @@ export function SubCard(props: Props) {
             {view.dueSoon && <div className="card-embers" aria-hidden="true"><i /><i /><i /><i /></div>}
 
             <div className="card-top">
+              <SpiritMedal name={view.name} neglected={view.neglected} />
               <span className="card-numeral" aria-hidden="true">{roman(index + 1)}</span>
               <button
                 type="button"

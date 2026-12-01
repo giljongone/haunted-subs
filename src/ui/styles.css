@@ -215,6 +215,12 @@ kbd { font-family: var(--font-body); font-size: 0.68em; font-weight: 600; border
 .card-numeral::after { transform: scaleX(-1); }
 .flask { position: absolute; right: 2px; top: 0; z-index: 3; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(155, 226, 154, 0.35); background: radial-gradient(circle at 40% 30%, rgba(155, 226, 154, 0.18), rgba(8, 6, 12, 0.85)); color: var(--moss); cursor: grab; touch-action: none; transition: box-shadow 200ms, transform 160ms; }
 .flask:hover { box-shadow: 0 0 16px rgba(155, 226, 154, 0.45); transform: scale(1.06); }
+/* Spirit portrait medallion (REQ-SP-06..09) */
+.card-spirit { position: absolute; left: 50%; top: -2px; margin-left: -30px; z-index: 3; width: 60px; height: 60px; border-radius: 50%; overflow: hidden; padding: 2px; box-sizing: border-box; background: linear-gradient(145deg, #f6dc9c, #b98a35 55%, #e9c778); box-shadow: 0 0 0 1px rgba(8, 6, 12, 0.7), 0 4px 12px rgba(0, 0, 0, 0.6), 0 0 18px rgba(212, 165, 78, 0.3); }
+.card-spirit img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; transform: scale(1.12); }
+.card-spirit.is-cold { filter: grayscale(0.6) brightness(0.9); }
+.card-top:has(.card-spirit) { min-height: 62px; }
+.card-top:has(.card-spirit) .card-numeral { display: none; }
 .vial-icon { width: 20px; height: 20px; }
 .card-candle { position: relative; z-index: 2; width: 60px; height: 118px; margin: -4px 0 0; }
 .candle { width: 100%; height: 100%; overflow: visible; display: block; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.55)); }

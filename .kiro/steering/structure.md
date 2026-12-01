@@ -54,6 +54,7 @@ haunted-subs/
         Spooks.tsx              BatIcon, SeanceBoard, WitchScale, Cobwebs, SkeletonAssembly,
                                 DoorTransition, VortexSeance, useThrow, usePulse
         PaymentPreviewPanel.tsx Payment preview candle: date slider, day total, running total
+        SpiritMedal.tsx         Round painted medallion portrait on each card; spiritIndex(name, count)
         SubCard.tsx             Individual subscription card (gestures, foil tilt, peek panel)
         ThreeLayers.tsx         Three.js canvas mount helpers
         Toasts.tsx              Toast list + throw-to-dismiss
@@ -67,6 +68,11 @@ haunted-subs/
       post.ts                   Post-processing pass
   scripts/                      Dev/build helpers (e2e, inline-share, smoke, review)
   public/                       Static assets served as-is
+  src/
+    assets/
+      spirits/                  16 painted WebP medallion portraits (s01.webp–s16.webp); loaded by SpiritMedal.tsx
+  tools/
+    art/                        Image generation scripts and prompts (process-spirits.mjs, prompts.md); do not edit
   dist/                         Build output (not committed)
   .kiro/
     steering/                   These files
@@ -88,4 +94,5 @@ haunted-subs/
 | Séance / vortex | `Spooks.tsx → VortexSeance`, `ops.ts → refresh` |
 | Settings | `SettingsScreen.tsx`, `ops.ts → updateSettings`, `types.ts → Settings` |
 | Payment preview candle | `PaymentPreviewPanel.tsx`, `selectors.ts → previewWindow/PreviewDay`, `HauntedScreen.tsx → previewOpen/highlightIds` |
+| Spirit portraits | `SpiritMedal.tsx` — `spiritIndex`, PICKS table, `import.meta.glob` WebP load; `SubCard.tsx → card-top` |
 | Demo data | `domain/demo.ts`, `ops.ts → loadDemo/resetFullDemo` |

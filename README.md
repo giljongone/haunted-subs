@@ -59,7 +59,7 @@ All Kiro sessions in this repository were run with **Kiro CLI 3 in headless mode
 
 ## Prior work disclosure
 
-The first commit imports a prototype the team built on 2026-11-17, during the submission period, with Claude Code. After that, the steering, specs, hooks, and code changes were written by Kiro. Two small edits were made by hand: a one-line relative path in `.kiro/hooks/test-on-src-save.json`, and factual corrections to this README.
+The first commit imports a prototype the team built on 2026-11-17, during the submission period, with Claude Code. After that, the steering, specs, hooks, and code changes were written by Kiro. Two small edits were made by hand: a one-line relative path in `.kiro/hooks/test-on-src-save.json`, and factual corrections to this README. The image prompts and the cutting script in `tools/art/` were written with Claude Code (outside Kiro); the component, CSS, tests, spec and docs for the portraits were written by Kiro on 2026-12-01.
 
 ## Tech stack
 
@@ -72,6 +72,10 @@ The first commit imports a prototype the team built on 2026-11-17, during the su
 | 3-D | Three.js 0.160 |
 | Persistence | Dexie 4 (IndexedDB) |
 | Tests | Vitest 2 + fast-check |
+
+## Art credits and AI disclosure
+
+The 16 painted spirit portraits displayed on the subscription cards were generated with Google Gemini in one shared style and cut and resized by `tools/art/process-spirits.mjs`. The prompts used to generate them are in `tools/art/prompts.md`. A given service name always gets the same spirit — the mapping is determined by an explicit picks table or a stable FNV-1a hash, never randomly. All other artwork in the app (candles, flames, fog, hands, wax seals, cauldron, soul jar, and graveyard) is drawn in code as SVG or canvas. No third-party characters or brands appear anywhere in the app.
 
 ## License
 
