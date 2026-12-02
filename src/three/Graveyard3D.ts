@@ -4,12 +4,14 @@
 import { gsap } from 'gsap';
 import {
   AdditiveBlending, AmbientLight, BufferAttribute, BufferGeometry, Color, CylinderGeometry, DirectionalLight, FogExp2, Group, Mesh,
-  MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, PointLight, Points, PointsMaterial, Raycaster, Scene,
-  ShaderMaterial, SphereGeometry, Sprite, SpriteMaterial, Vector2, Vector3,
+  MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, PointLight, Points, PointsMaterial, Raycaster, RepeatWrapping, Scene,
+  ShaderMaterial, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, TextureLoader, Vector2, Vector3,
 } from 'three';
+import stoneUrl from '../assets/textures/stone.webp?url';
+import soilUrl from '../assets/textures/soil.webp?url';
 import { fogMaterial } from './fx';
 import {
-  bareTreeGeometry, disposeTree, skeletonTorso, engravedTexture, ghostTexture, glowTexture, Loop, makeRenderer, noiseTexture, seeded, stoneTexture,
+  bareTreeGeometry, disposeTree, skeletonTorso, engravedTexture, ghostTexture, glowTexture, Loop, makeRenderer, noiseTexture, seeded,
   tombstoneGeometry,
 } from './kit';
 import { makePost } from './post';
@@ -130,8 +132,31 @@ export function mountGraveyard(canvas: HTMLCanvasElement, motion: boolean, onPic
     return s;
   });
 
-  const stoneMat = new MeshStandardMaterial({ map: stoneTexture(11, [128, 124, 156]), color: '#d6d4f4', roughness: 0.86, metalness: 0.02 });
+  const stoneMat = new MeshStandardMaterial({ color: '#d6d4f4', roughness: 0.86, metalness: 0.02 });
   const soilMat = new MeshStandardMaterial({ color: '#21170f', roughness: 1 });
+
+  // Load painted textures; scene remains visible with the colour tint until they arrive.
+  let stoneTexLoaded: import('three').Texture | null = null;
+  let soilTexLoaded: import('three').Texture | null = null;
+  const texLoader = new TextureLoader();
+  texLoader.load(stoneUrl, (tex) => {
+    tex.wrapS = tex.wrapT = RepeatWrapping;
+    tex.colorSpace = SRGBColorSpace;
+    tex.repeat.set(1, 1.3);
+    stoneMat.map = tex;
+    stoneMat.needsUpdate = true;
+    stoneTexLoaded = tex;
+    loop.renderOnce();
+  });
+  texLoader.load(soilUrl, (tex) => {
+    tex.wrapS = tex.wrapT = RepeatWrapping;
+    tex.colorSpace = SRGBColorSpace;
+    tex.repeat.set(2, 2);
+    soilMat.map = tex;
+    soilMat.needsUpdate = true;
+    soilTexLoaded = tex;
+    loop.renderOnce();
+  });
   const waxMat = new MeshStandardMaterial({ color: '#efe3c8', roughness: 0.6, emissive: '#5a3a10', emissiveIntensity: 0.3 });
   const flameMat = new SpriteMaterial({ map: glowTexture('rgba(255,244,214,1)', 'rgba(255,110,30,0)', 'rgba(255,170,80,0.85)'), blending: AdditiveBlending, depthWrite: false });
   flameMat.color.setScalar(2.4);
@@ -439,6 +464,8 @@ export function mountGraveyard(canvas: HTMLCanvasElement, motion: boolean, onPic
       canvas.removeEventListener('click', onClick);
       canvas.removeEventListener('pointermove', onHover);
       disposeTree(scene);
+      stoneTexLoaded?.dispose();
+      soilTexLoaded?.dispose();
       noise.dispose();
       post.dispose();
       renderer.dispose();

@@ -309,7 +309,7 @@ kbd { font-family: var(--font-body); font-size: 0.68em; font-weight: 600; border
 .seal-dust { position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(255, 200, 200, 0.5); opacity: 0; }
 
 /* the bony hand grips the bottom edge */
-.hand-grip { position: absolute; z-index: 6; left: calc(50% - 62px); bottom: -62px; width: 124px; height: 116px; pointer-events: auto; touch-action: none; cursor: n-resize; }
+.hand-grip { position: absolute; z-index: 6; left: calc(50% - 118px); bottom: -62px; width: 124px; height: 116px; pointer-events: auto; touch-action: none; cursor: n-resize; }
 .hand-grip .bone-hand { width: 100%; height: 100%; display: block; filter: drop-shadow(0 6px 5px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 10px rgba(212, 230, 255, 0.15)); }
 .hand-grip.is-releasing { pointer-events: none; animation: hand-release 650ms cubic-bezier(.5, 0, .75, 0) forwards; }
 @keyframes hand-release { 0% { transform: translateY(0); opacity: 1; } 25% { transform: translateY(-6px) rotate(-4deg); } 100% { transform: translateY(70px) rotate(8deg); opacity: 0; } }
@@ -391,7 +391,7 @@ kbd { font-family: var(--font-body); font-size: 0.68em; font-weight: 600; border
 .tombstone { position: relative; border: 0; background: none; padding: 0; cursor: pointer; width: 104px; }
 .tombstone-art { width: 104px; height: 114px; display: block; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.6)); transition: transform 200ms; }
 .tombstone:hover .tombstone-art { transform: translateY(-2px) rotate(-1deg); }
-.tomb-name { position: absolute; left: 20px; right: 20px; top: 44px; font-family: var(--font-name); font-weight: 600; font-size: 0.92rem; line-height: 1.05; color: #ede7fa; text-align: center; overflow-wrap: anywhere; text-shadow: 0 1px 0 #1f1b29, 0 -1px 0 rgba(255, 255, 255, 0.15); }
+.tomb-name { position: absolute; left: 20px; right: 20px; top: 44px; font-family: var(--font-name); font-weight: 600; font-size: 0.92rem; line-height: 1.05; color: #1a1424; text-align: center; overflow-wrap: anywhere; text-shadow: 0 1px 0 rgba(255,255,255,0.35), 0 -1px 0 rgba(0,0,0,0.3); }
 .tombstone .bone-hand.rising { position: absolute; left: 50%; bottom: -6px; width: 80px; height: 76px; transform: translateX(-50%); animation: rise 700ms ease-out forwards; }
 @keyframes rise { from { transform: translate(-50%, 60%); opacity: 0; } 40% { opacity: 1; } to { transform: translate(-50%, -18%); opacity: 1; } }
 .grave-info .card-name { font-size: 1.4rem; margin: 2px 0 4px; }
@@ -963,7 +963,7 @@ kbd { font-family: var(--font-body); font-size: 0.68em; font-weight: 600; border
 @media (max-width: 640px) { .sound-toggle { position: absolute; right: 12px; top: 12px; margin: 0; } }
 
 /* FR-128 neglect stages: a second hand at 60 days; at 90 the card is dragged into the soil. */
-.hand-second { left: auto; right: calc(50% - 132px); bottom: -58px; transform: scaleX(-1) rotate(-6deg); pointer-events: none; }
+.hand-second { left: auto; right: calc(50% - 118px); bottom: -58px; transform: scaleX(-1) rotate(-6deg); pointer-events: none; }
 .card.neglect-3 .card-tug { top: 24px; }
 .card.neglect-3 .card-flip { rotate: -1.2deg; }
 .card.neglect-3 .hand-grip { bottom: -86px; }

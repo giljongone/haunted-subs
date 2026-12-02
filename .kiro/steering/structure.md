@@ -15,6 +15,7 @@ haunted-subs/
       runes.ts                  Stroke recognition (circle / x / check)
       shake.ts                  Device shake detection
       demo.ts                   Demo data seeds
+      painted-graveyard.test.ts Unit tests for tombIndex (tomb image assignment)
     data/
       repo.ts                   Dexie IndexedDB repo (load / commit diff)
     app/

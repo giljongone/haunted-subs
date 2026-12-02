@@ -1,8 +1,47 @@
-// Self-drawn SVG art (NFR-008): candle, gripping bone hand, wax seal, frost, sigils, tombstone, cauldron.
-// No external assets. Animated parts are driven by the shared flame ticker / GSAP and only when motion is on.
+// SVG and painted-image art: candle, gripping bone hand, wax seal, frost, sigils, tombstone, cauldron.
+// Tombstone, BoneHand and WaxSeal render painted WebP assets; all other elements are drawn in code.
+// Animated parts are driven by the shared flame ticker / GSAP and only when motion is on.
 import { useEffect, useId, useRef, type RefObject } from 'react';
 import { animateFlame, candleHeat, drawFlame, type FlameRig } from '../flames';
 import { gsap, useGSAP } from '../gsap';
+
+// Painted graveyard images — loaded eagerly at module init, sorted by path (same pattern as SpiritMedal.tsx).
+const TOMB_IMAGES: string[] = (Object.entries(
+  import.meta.glob('../../assets/graveyard/tomb-*.webp', {
+    eager: true,
+    query: '?url',
+    import: 'default',
+  }) as Record<string, string>,
+).sort(([a], [b]) => a.localeCompare(b)).map(([, url]) => url));
+
+const _HAND_MAP = import.meta.glob('../../assets/graveyard/hand.webp', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+}) as Record<string, string>;
+const HAND_URL: string = Object.values(_HAND_MAP)[0] ?? '';
+
+const _SEAL_MAP = import.meta.glob('../../assets/graveyard/seal.webp', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+}) as Record<string, string>;
+const SEAL_URL: string = Object.values(_SEAL_MAP)[0] ?? '';
+
+/**
+ * Deterministic tombstone index (0–7) for a subscription name.
+ * No name → 0. Otherwise FNV-1a 32-bit hash of lowercased, trimmed name mod 8.
+ */
+export function tombIndex(name: string | undefined): number {
+  if (!name || name.trim() === '') return 0;
+  const key = name.trim().toLowerCase();
+  let h = 2166136261;
+  for (let i = 0; i < key.length; i++) {
+    h ^= key.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h % 8;
+}
 
 function hashSeed(s: string): number {
   let h = 2166136261;
@@ -119,80 +158,29 @@ export function Candle({ ratio, dueSoon, motion, seed = 'candle', light, cold = 
   );
 }
 
-/** FR-102: a skeletal hand whose fingers curl over the card's bottom edge (the edge sits at y = 52). */
+/** FR-102: a painted skeletal hand reaching up from the grave soil. */
 export function BoneHand({ className = '' }: { className?: string }) {
-  const finger = (x: number, lean: number, lens: [number, number, number]) => {
-    const [a, b, c] = lens;
-    return (
-      <g key={x} transform={`translate(${x} 58) rotate(${lean})`}>
-        <rect x="-3.4" y={-a} width="6.8" height={a} rx="3.2" />
-        <circle cx="0" cy={-a} r="3.6" />
-        <rect x="-3" y={-a - b} width="6" height={b} rx="2.8" />
-        <circle cx="0" cy={-a - b} r="3.1" />
-        <path d={`M-2.8 ${-a - b} L2.8 ${-a - b} L1.2 ${-a - b - c} Q0 ${-a - b - c - 2} -1.2 ${-a - b - c} Z`} />
-      </g>
-    );
-  };
   return (
-    <svg className={`bone-hand ${className}`} viewBox="0 0 120 112" aria-hidden="true" focusable="false">
-      <g fill="#ece2c9" stroke="#3a2f25" strokeWidth="1.3" strokeLinejoin="round">
-        {/* radius + ulna rising out of the grave */}
-        <rect x="47" y="80" width="9" height="34" rx="4.5" />
-        <rect x="60" y="82" width="8" height="32" rx="4" />
-        {/* carpals */}
-        <path d="M42 70 Q57 62 76 70 L72 84 Q57 89 46 84 Z" />
-        <circle cx="52" cy="76" r="3" fill="#d9ccb0" />
-        <circle cx="60" cy="74" r="3" fill="#d9ccb0" />
-        <circle cx="68" cy="76" r="3" fill="#d9ccb0" />
-        {/* metacarpals up to the edge */}
-        <rect x="44" y="56" width="5.5" height="16" rx="2.7" transform="rotate(-8 46 64)" />
-        <rect x="52" y="54" width="5.5" height="17" rx="2.7" transform="rotate(-3 54 62)" />
-        <rect x="60" y="54" width="5.5" height="17" rx="2.7" transform="rotate(3 62 62)" />
-        <rect x="68" y="56" width="5.5" height="15" rx="2.7" transform="rotate(9 70 64)" />
-        {/* fingers curled over the edge onto the card face */}
-        {finger(45, -10, [12, 9, 7])}
-        {finger(54.5, -3, [14, 10, 8])}
-        {finger(63.5, 4, [13, 10, 7.5])}
-        {finger(72, 11, [10.5, 8, 6])}
-        {/* thumb wraps the side */}
-        <g transform="translate(42 72) rotate(-58)">
-          <rect x="-3.2" y="-15" width="6.4" height="15" rx="3" />
-          <circle cx="0" cy="-15" r="3.2" />
-          <path d="M-2.8 -15 L2.8 -15 L1 -25 Q0 -27 -1 -25 Z" />
-        </g>
-      </g>
-      <g fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="0.8" strokeLinecap="round">
-        <path d="M44 58 v-8 M53.5 56 v-10 M62.5 56 v-10 M71 58 v-7" />
-      </g>
-    </svg>
+    <img
+      src={HAND_URL}
+      alt=""
+      aria-hidden="true"
+      draggable={false}
+      className={`bone-hand ${className}`}
+    />
   );
 }
 
-/** Price rose: a red wax seal pressed onto the card. */
+/** Price rose: a painted blood-red wax seal pressed onto the card. */
 export function WaxSeal({ className = '' }: { className?: string }) {
-  const gid = useId().replace(/:/g, '');
-  const pts: string[] = [];
-  for (let i = 0; i <= 28; i++) {
-    const a = (i / 28) * Math.PI * 2;
-    const rr = 27 + Math.sin(i * 2.7) * 2.2 + Math.cos(i * 1.3) * 1.4;
-    pts.push(`${(32 + Math.cos(a) * rr).toFixed(1)} ${(32 + Math.sin(a) * rr).toFixed(1)}`);
-  }
   return (
-    <svg className={`wax-seal ${className}`} viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-      <defs>
-        <radialGradient id={`seal${gid}`} cx="38%" cy="32%" r="75%">
-          <stop offset="0" stopColor="#e2364a" />
-          <stop offset="0.55" stopColor="#9e1023" />
-          <stop offset="1" stopColor="#4c0610" />
-        </radialGradient>
-      </defs>
-      <path d={`M${pts.join(' L')} Z`} fill={`url(#seal${gid})`} />
-      <circle cx="32" cy="32" r="18.5" fill="none" stroke="#5e0814" strokeWidth="2.4" />
-      <circle cx="32" cy="32" r="18.5" fill="none" stroke="rgba(255,170,170,0.35)" strokeWidth="0.8" transform="translate(-0.6 -0.6)" />
-      <path d="M32 21 L40 31 H35 V42 H29 V31 H24 Z" fill="#5e0814" />
-      <path d="M31.4 20.4 L39.4 30.4 H34.4 V41.4 H28.4 V30.4 H23.4 Z" fill="none" stroke="rgba(255,190,190,0.45)" strokeWidth="0.7" />
-      <ellipse cx="22" cy="18" rx="7" ry="3.5" fill="rgba(255,220,220,0.28)" transform="rotate(-35 22 18)" />
-    </svg>
+    <img
+      src={SEAL_URL}
+      alt=""
+      aria-hidden="true"
+      draggable={false}
+      className={`wax-seal ${className}`}
+    />
   );
 }
 
@@ -256,28 +244,17 @@ export function Glyph({ name }: { name: 'used' | 'bury' | 'peek' | 'edit' | 'up'
   );
 }
 
-export function Tombstone({ className = '' }: { className?: string }) {
-  const gid = useId().replace(/:/g, '');
+/** Painted gravestone; the same name always picks the same silhouette (FNV-1a hash mod 8). */
+export function Tombstone({ className = '', name }: { className?: string; name?: string }) {
+  const src = TOMB_IMAGES.length > 0 ? TOMB_IMAGES[tombIndex(name)] : '';
   return (
-    <svg className={`tombstone-art ${className}`} viewBox="0 0 120 130" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id={`st${gid}`} x1="0" x2="1" y1="0" y2="1">
-          <stop offset="0" stopColor="#8a83a3" />
-          <stop offset="0.55" stopColor="#5b5570" />
-          <stop offset="1" stopColor="#36324a" />
-        </linearGradient>
-        <linearGradient id={`moss${gid}`} x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="#3f6a3a" stopOpacity="0" />
-          <stop offset="1" stopColor="#3f6a3a" stopOpacity="0.85" />
-        </linearGradient>
-      </defs>
-      <ellipse cx="60" cy="126" rx="52" ry="5" fill="rgba(0,0,0,0.45)" />
-      <path d="M16 126 V52 Q16 8 60 8 Q104 8 104 52 V126 Z" fill={`url(#st${gid})`} stroke="#211d2c" strokeWidth="2.5" />
-      <path d="M24 122 V54 Q24 18 60 18 Q96 18 96 54 V122 Z" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.12)" />
-      <path d="M80 28 l-5 13 l6 7 l-4 11 l3 6" stroke="#231f2e" strokeWidth="1.6" fill="none" />
-      <path d="M16 96 H104 V126 H16 Z" fill={`url(#moss${gid})`} />
-      <path d="M8 126 q10 -10 20 -2 q8 -9 18 -1 q12 -11 24 -1 q12 -8 22 0 q8 -6 18 3 V130 H8 Z" fill="#2a2018" />
-    </svg>
+    <img
+      src={src}
+      alt=""
+      aria-hidden="true"
+      draggable={false}
+      className={`tombstone-art ${className}`}
+    />
   );
 }
 

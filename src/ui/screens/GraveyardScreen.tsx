@@ -134,7 +134,7 @@ export function GraveyardScreen() {
               exit={ui.motion ? { opacity: 0, y: -60, scale: 0.9, filter: 'blur(4px)', transition: { duration: 0.6 } } : { opacity: 0, transition: { duration: 0 } }}
             >
               <button type="button" className="tombstone" onClick={() => resurrect(g.id)} aria-label={`Resurrect ${g.name} (press the tombstone)`} data-testid="tombstone">
-                <Tombstone />
+                <Tombstone name={g.name} />
                 <span className="tomb-name">{g.name}</span>
                 {rising === g.id && <BoneHand className="rising" />}
               </button>

@@ -59,7 +59,7 @@ All Kiro sessions in this repository were run with **Kiro CLI 3 in headless mode
 
 ## Prior work disclosure
 
-The first commit imports a prototype the team built on 2026-11-17, during the submission period, with Claude Code. After that, the steering, specs, hooks, and code changes were written by Kiro. Two small edits were made by hand: a one-line relative path in `.kiro/hooks/test-on-src-save.json`, and factual corrections to this README. The image prompts and the cutting script in `tools/art/` were written with Claude Code (outside Kiro); the component, CSS, tests, spec and docs for the portraits were written by Kiro on 2026-12-01.
+The first commit imports a prototype the team built on 2026-11-17, during the submission period, with Claude Code. After that, the steering, specs, hooks, and code changes were written by Kiro. Two small edits were made by hand: a one-line relative path in `.kiro/hooks/test-on-src-save.json`, and factual corrections to this README. The image prompts and the cutting script in `tools/art/` were written with Claude Code (outside Kiro); the component, CSS, tests, spec and docs for the portraits were written by Kiro on 2026-12-01. The painted graveyard (gravestones, hand, seal, textures) was added the same day with a second Kiro spec, `.kiro/specs/painted-graveyard`; its cutting script `tools/art/process-graveyard.mjs`, one corrected import path in `src/three/Graveyard3D.ts` (the build caught a wrong relative path) and a two-line CSS offset that stops the two skeleton hands overlapping were fixed by hand with Claude Code, and so was this README section.
 
 ## Tech stack
 
@@ -75,7 +75,7 @@ The first commit imports a prototype the team built on 2026-11-17, during the su
 
 ## Art credits and AI disclosure
 
-The 16 painted spirit portraits displayed on the subscription cards were generated with Google Gemini in one shared style and cut and resized by `tools/art/process-spirits.mjs`. The prompts used to generate them are in `tools/art/prompts.md`. A given service name always gets the same spirit — the mapping is determined by an explicit picks table or a stable FNV-1a hash, never randomly. All other artwork in the app (candles, flames, fog, hands, wax seals, cauldron, soul jar, and graveyard) is drawn in code as SVG or canvas. No third-party characters or brands appear anywhere in the app.
+Painted with Google Gemini in one shared style, then cut and resized with the scripts in `tools/art/`: the 16 spirit portraits on the cards, 8 gravestones, the skeleton hand, the wax seal, and the stone and soil textures of the 3D graveyard (all in `src/assets/`). The prompts are in `tools/art/prompts.md`. A service name always gets the same spirit and the same gravestone (a fixed pick for the demo cast, a hash for anything you add). The candles, flames, fog, cauldron, soul jar and the scene lighting are drawn in code (SVG, CSS, Three.js). No third-party characters, logos or brand names are used, and every demo service is fictional.
 
 ## License
 
