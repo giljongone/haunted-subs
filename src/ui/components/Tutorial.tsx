@@ -19,6 +19,18 @@ function markSeen(): void {
   try { localStorage.setItem(SEEN_KEY, '1'); } catch { /* storage blocked */ }
 }
 
+const HINT_COMPARE_KEY = 'haunted-subs-b:hint-compare-seen';
+
+/** Returns true if the "Add one more to compare" cauldron hint has already been shown in this browser. */
+export function compareHintSeen(): boolean {
+  try { return localStorage.getItem(HINT_COMPARE_KEY) === '1'; } catch { return true; }
+}
+
+/** Marks the compare hint as seen so it never shows again. */
+export function markCompareHintSeen(): void {
+  try { localStorage.setItem(HINT_COMPARE_KEY, '1'); } catch { /* storage blocked */ }
+}
+
 interface Step { key: 'bury' | 'peek' | 'fling' | 'string' | 'rune' | 'cauldron'; title: string; body: string; alt: string }
 
 const STEPS: Step[] = [

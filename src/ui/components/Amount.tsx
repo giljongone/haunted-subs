@@ -9,6 +9,16 @@ export const SCRATCH_SHARE = 0.55;
 export const HEAL_MS = 1400;
 const CELL = 5;
 
+/**
+ * Returns the next `scaleRevealed` value after a potential ids-key change.
+ * Keeps the reveal active only when the compared spirits are the same as before;
+ * resets to false whenever the set of compared spirits changes.
+ * Used by WitchScale to decide whether to clear revealed state on re-render.
+ */
+export function nextScaleRevealedState(prevKey: string, newKey: string, wasRevealed: boolean): boolean {
+  return wasRevealed && prevKey === newKey;
+}
+
 type Phase = 'fog' | 'scratching' | 'revealed';
 type Pt = { x: number; y: number };
 

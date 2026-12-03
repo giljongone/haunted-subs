@@ -817,8 +817,7 @@ export const TESTS = [
       log(`measured ${fps.toFixed(1)} fps over 3 s while dragging a card over the live 3D background (headless Chrome, SwiftShader software WebGL)`);
       assert.ok(fps > 0);
 
-      // Phantom Fitness is neglected, so its visible primary is "Still using"; Bury sits behind the sigil.
-      await cardByName(page, 'Phantom Fitness').getByRole('button', { name: 'More for Phantom Fitness' }).click();
+      // Phantom Fitness is neglected; both "Still using" and "Bury" are now top-level buttons on the card.
       await cardByName(page, 'Phantom Fitness').getByRole('button', { name: 'Bury' }).click();
       await page.getByRole('link', { name: /Graveyard/ }).click();
       await page.getByTestId('graveyard-3d').waitFor();

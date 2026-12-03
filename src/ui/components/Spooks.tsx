@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 
 import { weigh } from '../../domain/selectors';
 import { useUi } from '../context';
 import { gsap, useGSAP } from '../gsap';
-import { Amount, REVEAL_MS } from './Amount';
+import { Amount, nextScaleRevealedState } from './Amount';
 import { signalSeance } from './ThreeLayers';
 
 export function BatIcon({ className = '' }: { className?: string }) {
@@ -132,15 +132,21 @@ export function WitchScale({ ids, onClose }: { ids: string[]; onClose: () => voi
   const beam = useRef<SVGGElement>(null);
   const tiltValue = r.ok ? (r.data.balanced ? 0 : r.data.heavierId === ids[0] ? -12 : 12) : 0;
   const [scaleRevealed, setScaleRevealed] = useState(false);
-  const revealTimer = useRef<number | undefined>(undefined);
+
+  const idsKey = ids.join('|');
+  const prevIdsKey = useRef(idsKey);
 
   const handleScaleReveal = () => {
-    window.clearTimeout(revealTimer.current);
     setScaleRevealed(true);
-    revealTimer.current = window.setTimeout(() => setScaleRevealed(false), REVEAL_MS);
+    // No timer — stays revealed until the scale closes or the spirits change.
   };
 
-  useEffect(() => () => window.clearTimeout(revealTimer.current), []);
+  // Reset if the two spirits in the cauldron change identity.
+  useEffect(() => {
+    const prev = prevIdsKey.current;
+    prevIdsKey.current = idsKey;
+    setScaleRevealed((was) => nextScaleRevealedState(prev, idsKey, was));
+  }, [idsKey]);
 
   useGSAP(() => {
     if (!ui.motion || !beam.current) return;

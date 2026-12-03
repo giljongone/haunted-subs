@@ -42,7 +42,8 @@ haunted-subs/
         FormScreen.tsx          Add / edit subscription form
         SettingsScreen.tsx      Currency, motion, sound, veil toggles; demo reset
       components/
-        Amount.tsx              Fog scratch card — the price reveal widget
+        Amount.tsx              Fog scratch card — the price reveal widget; exports nextScaleRevealedState
+        Amount.test.ts          Unit tests for nextScaleRevealedState (scale reveal reset logic)
         Art.tsx                 SVG decorations (BoneHand, Candle, Tombstone, WaxSeal, etc.)
         CauldronDock.tsx        Floating cauldron bar + monthly total
         ConfirmDialog.tsx       Modal confirm for destructive actions
@@ -59,7 +60,7 @@ haunted-subs/
         SubCard.tsx             Individual subscription card (gestures, foil tilt, peek panel)
         ThreeLayers.tsx         Three.js canvas mount helpers
         Toasts.tsx              Toast list + throw-to-dismiss
-        Tutorial.tsx            RiteTutorial (Rites modal), tutorialSeen, markSeen
+        Tutorial.tsx            RiteTutorial (Rites modal), tutorialSeen, markSeen, compareHintSeen, markCompareHintSeen
     three/
       Atmosphere.ts             Three.js ambient atmosphere scene
       Cauldron3D.ts             Cauldron bubbles / steam
@@ -84,13 +85,13 @@ haunted-subs/
 
 | Feature | Key files |
 |---|---|
-| Fog / scratch reveal | `Amount.tsx` — `hintShown` flag, fog canvas, `reveal()` |
+| Fog / scratch reveal | `Amount.tsx` — `hintShown` flag, fog canvas, `reveal()`, `shouldHoldScaleReveal` |
 | Subscription card | `SubCard.tsx` — gestures, candle art, peek panel |
-| Cauldron & scale | `CauldronDock.tsx`, `Spooks.tsx → WitchScale`, `selectors.ts → cauldronTotal/weigh` |
+| Cauldron & scale | `CauldronDock.tsx`, `Spooks.tsx → WitchScale`, `selectors.ts → cauldronTotal/weigh`; compare hint via `Tutorial.tsx → compareHintSeen/markCompareHintSeen` |
 | Bury / resurrect / undo | `HauntedScreen.tsx → onBury`, `ops.ts → bury/resurrect`, `Toasts.tsx` |
 | Soul jar | `SoulJar.tsx`, `jarSim.ts`, `Fx.tsx → soulToJar`, `policies.ts → soulJar`, `selectors.ts → savings` |
 | Graveyard | `GraveyardScreen.tsx`, `selectors.ts → listGraveyard` |
-| Tutorial (Rites) | `Tutorial.tsx` — `STEPS`, `tutorialSeen()`, `markSeen()` |
+| Tutorial (Rites) | `Tutorial.tsx` — `STEPS`, `tutorialSeen()`, `markSeen()`, `compareHintSeen()`, `markCompareHintSeen()` |
 | Rune mode | `RuneOverlay.tsx`, `runes.ts`, `HauntedScreen.tsx → long-press listener` |
 | Séance / vortex | `Spooks.tsx → VortexSeance`, `ops.ts → refresh` |
 | Settings | `SettingsScreen.tsx`, `ops.ts → updateSettings`, `types.ts → Settings` |

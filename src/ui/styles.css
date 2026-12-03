@@ -346,6 +346,10 @@ kbd { font-family: var(--font-body); font-size: 0.68em; font-weight: 600; border
 .chips li { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 2px 2px 2px 10px; border-radius: 8px; background: rgba(155, 226, 154, 0.08); border: 1px solid rgba(155, 226, 154, 0.3); font-family: var(--font-name); font-weight: 600; font-size: 0.98rem; line-height: 1.15; }
 .chip-x { min-width: 28px; min-height: 28px; font-size: 0.7rem; border-color: transparent; }
 .cauldron-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.cauldron-compare-hint { margin: 6px 0 0; padding: 4px 10px; font-family: var(--font-name); font-size: 0.85rem; font-style: italic; color: var(--gold-1); text-align: center; pointer-events: none; animation: hint-fade-in 0.4s ease; }
+.cauldron-compare-hint.no-motion { animation: none; }
+@keyframes hint-fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .cauldron-compare-hint { animation: none; } }
 @media (min-width: 1100px) {
   .cauldron { right: calc((var(--cauldron-gutter) - 156px) / 2); bottom: 22px; width: 156px; }
   .cauldron-pot { width: 156px; height: 134px; }

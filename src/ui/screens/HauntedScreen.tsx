@@ -17,7 +17,7 @@ import { SoulJar } from '../components/SoulJar';
 import { RuneOverlay, type CastResult, type RuneStart } from '../components/RuneOverlay';
 import { Cobwebs, usePulse, VortexSeance, WitchScale } from '../components/Spooks';
 import { LONG_PRESS_MS, SubCard } from '../components/SubCard';
-import { RiteTutorial, tutorialSeen } from '../components/Tutorial';
+import { RiteTutorial, compareHintSeen, markCompareHintSeen } from '../components/Tutorial';
 import { Legend } from '../components/Legend';
 import { demoOffsetDays } from '../../app/clock';
 import { takeRisen, takeSummoned } from '../risen';
@@ -93,6 +93,7 @@ export function HauntedScreen() {
   const [buriedIds, setBuriedIds] = useState<string[]>([]);
   const [sorting, setSorting] = useState(false);
   const [scratchEverRevealed, setScratchEverRevealed] = useState(false);
+  const [compareHintDismissed, setCompareHintDismissed] = useState(() => compareHintSeen());
   const [previewOpen, setPreviewOpen] = useState(false);
   const [highlightIds, setHighlightIds] = useState<Set<string>>(new Set());
   const flipState = useRef<Flip.FlipState | null>(null);
@@ -145,12 +146,28 @@ export function HauntedScreen() {
     return () => { window.clearTimeout(start); window.clearTimeout(end); };
   }, [motionRef]);
 
-  // FR-125: the first real visit shows the rites once (not in automated test browsers).
+  // FR-125 (revised): the auto-open of RiteTutorial on first visit is removed.
+  // The Rites button in the toolbar still opens it on demand.
+
+  // REQ-FVH-02: show "Add one more to compare" hint after the first vial is dropped.
+  const showCompareHint = cauldronIds.length === 1 && !compareHintDismissed;
+
   useEffect(() => {
-    if (navigator.webdriver || tutorialSeen()) return;
-    const id = window.setTimeout(() => setTutorial(true), 1400);
+    // Dismiss when cauldron empties or reaches 2.
+    if (cauldronIds.length !== 1 && showCompareHint) {
+      setCompareHintDismissed(true);
+      markCompareHintSeen();
+    }
+  }, [cauldronIds.length, showCompareHint]);
+
+  useEffect(() => {
+    if (!showCompareHint) return;
+    const id = window.setTimeout(() => {
+      setCompareHintDismissed(true);
+      markCompareHintSeen();
+    }, 10_000);
     return () => window.clearTimeout(id);
-  }, []);
+  }, [showCompareHint]);
 
   // DEC-022: a long press on empty space (not a card, not a control) opens rune mode, and the same press
   // keeps drawing. A small ring charges under the pointer while it is held.
@@ -507,7 +524,7 @@ export function HauntedScreen() {
         )}
       </div>
 
-      <CauldronDock ids={cauldronIds} onRemove={removeFromCauldron} onClear={() => { setCauldron([]); setWeighing(false); }}>
+      <CauldronDock ids={cauldronIds} onRemove={removeFromCauldron} onClear={() => { setCauldron([]); setWeighing(false); }} showCompareHint={showCompareHint}>
         <button type="button" className="btn btn-tiny" disabled={cauldronIds.length !== 2} aria-pressed={weighing} onClick={() => setWeighing(true)} data-testid="weigh">
           Weigh
         </button>

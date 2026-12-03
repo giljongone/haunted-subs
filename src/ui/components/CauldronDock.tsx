@@ -10,7 +10,7 @@ import { CauldronLayer } from './ThreeLayers';
  * FR-104: a floating cauldron (bottom-right, in its own gutter on wide screens so it never sits on the cards).
  * Selected spirits boil together; the monthly total rises out of the steam.
  */
-export function CauldronDock({ ids, onRemove, onClear, children }: { ids: string[]; onRemove: (id: string) => void; onClear: () => void; children?: React.ReactNode }) {
+export function CauldronDock({ ids, onRemove, onClear, children, showCompareHint }: { ids: string[]; onRemove: (id: string) => void; onClear: () => void; children?: React.ReactNode; showCompareHint?: boolean }) {
   const ui = useUi();
   const total = cauldronTotal(ui.state, ids);
   const names = new Map(ui.state.subs.map((s) => [s.id, s.name]));
@@ -58,6 +58,11 @@ export function CauldronDock({ ids, onRemove, onClear, children }: { ids: string
         </button>
       </div>
       {total.count === 0 && <p className="cauldron-hint">Drop a card’s <span aria-hidden="true">⚗</span> vial here (or tap it) to brew a monthly total.</p>}
+      {showCompareHint && (
+        <p className={`cauldron-compare-hint${!ui.motion ? ' no-motion' : ''}`} aria-live="polite" role="status">
+          Add one more to compare
+        </p>
+      )}
     </aside>
   );
 }

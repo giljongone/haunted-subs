@@ -516,7 +516,10 @@ export function SubCard(props: Props) {
               )}
               <div className="card-primary-row">
                 {primaryUsed ? (
-                  <button type="button" className="btn-primary-card is-used" onClick={act(onUsed)} aria-keyshortcuts="U"><Glyph name="used" />Still using</button>
+                  <>
+                    <button type="button" className="btn-primary-card is-used" onClick={act(onUsed)} aria-keyshortcuts="U"><Glyph name="used" />Still using</button>
+                    <button type="button" className="btn-primary-card" onClick={act(onBury)} aria-keyshortcuts="B"><Glyph name="bury" />Bury</button>
+                  </>
                 ) : (
                   <button type="button" className="btn-primary-card" onClick={act(onBury)} aria-keyshortcuts="B"><Glyph name="bury" />Bury</button>
                 )}
@@ -536,12 +539,17 @@ export function SubCard(props: Props) {
               {menu && (
                 <div className="sigil-menu" id={`acts-${view.id}`} role="group" aria-label={`Rites for ${view.name}`} onKeyDown={onMenuKey}>
                   {primaryUsed ? (
-                    <button type="button" className="sigil-item" onClick={act(onBury)} aria-keyshortcuts="B"><Glyph name="bury" /><span>Bury</span><kbd aria-hidden="true">B</kbd></button>
+                    <>
+                      <button type="button" className="sigil-item" onClick={act(onPeek)} aria-expanded={peekOpen} aria-controls={`peek-${view.id}`} aria-keyshortcuts="O"><Glyph name="peek" /><span>Peek</span><kbd aria-hidden="true">O</kbd></button>
+                      <button type="button" className="sigil-item" onClick={act(onEdit)} aria-keyshortcuts="Enter"><Glyph name="edit" /><span>Edit</span><kbd aria-hidden="true">↵</kbd></button>
+                    </>
                   ) : (
-                    <button type="button" className="sigil-item" onClick={act(onUsed)} aria-keyshortcuts="U"><Glyph name="used" /><span>Still using</span><kbd aria-hidden="true">U</kbd></button>
+                    <>
+                      <button type="button" className="sigil-item" onClick={act(onUsed)} aria-keyshortcuts="U"><Glyph name="used" /><span>Still using</span><kbd aria-hidden="true">U</kbd></button>
+                      <button type="button" className="sigil-item" onClick={act(onPeek)} aria-expanded={peekOpen} aria-controls={`peek-${view.id}`} aria-keyshortcuts="O"><Glyph name="peek" /><span>Peek</span><kbd aria-hidden="true">O</kbd></button>
+                      <button type="button" className="sigil-item" onClick={act(onEdit)} aria-keyshortcuts="Enter"><Glyph name="edit" /><span>Edit</span><kbd aria-hidden="true">↵</kbd></button>
+                    </>
                   )}
-                  <button type="button" className="sigil-item" onClick={act(onPeek)} aria-expanded={peekOpen} aria-controls={`peek-${view.id}`} aria-keyshortcuts="O"><Glyph name="peek" /><span>Peek</span><kbd aria-hidden="true">O</kbd></button>
-                  <button type="button" className="sigil-item" onClick={act(onEdit)} aria-keyshortcuts="Enter"><Glyph name="edit" /><span>Edit</span><kbd aria-hidden="true">↵</kbd></button>
                 </div>
               )}
             </div>
